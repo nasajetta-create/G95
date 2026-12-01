@@ -2803,7 +2803,7 @@ function _dispatchCandsSync(){
 // ── V0724-01 ①②：本機快照防抖寫入（JSON.stringify(S)≈2.5MB/56ms；save 每次立即寫＋遠端每批寫＝卡頓主力）──
 // 排程 2 秒後寫一次；分頁隱藏時立即 flush（保底不掉快照）。快照僅供開機顯示用，defects 就緒後一律以雲端重組為準。
 var _skSnapT=null;
-function _skSnapWrite(){ _skSnapT=null; try{ localStorage.setItem(SK, JSON.stringify(S)); }catch(e){} }
+function _skSnapWrite(){ _skSnapT=null; }   // demo 2026-12-01：教學版沙盒不寫本機快照（SK＝'tracker_v5' 跟正式版同鍵，寫了會蓋到正式快照）
 function _skSnapSchedule(){ if(_skSnapT) return; _skSnapT=setTimeout(_skSnapWrite, 2000); }
 function _skSnapFlush(){ if(_skSnapT){ clearTimeout(_skSnapT); _skSnapWrite(); } }
 document.addEventListener('visibilitychange', function(){ try{ if(document.visibilityState==='hidden') _skSnapFlush(); }catch(e){} });
@@ -2893,7 +2893,7 @@ function manualSave(){
     return;
   }
   if(!window._fbSave)return;
-  try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}
+  /* demo 2026-12-01：不寫本機快照 tracker_v5 */
   clearTimeout(_saveTimer);
   _saveTimer=null;
   _doSave();
@@ -2903,7 +2903,7 @@ document.addEventListener('visibilitychange',function(){
   try{
     if(document.visibilityState==='hidden'&&_saveTimer){
       if(window._VIEW_ONLY||window._versionBlocked||!window._fbSave)return;
-      try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}
+      /* demo 2026-12-01：不寫本機快照 tracker_v5 */
       clearTimeout(_saveTimer);_saveTimer=null;_doSave();
     }
   }catch(e){}
@@ -3045,7 +3045,7 @@ function applyRemote(d, _meta){
   // V0713-10：公告已讀簽收雙向聯集（本機∪遠端，只增不減）——不再被舊 meta 快照洗掉
   try{_mergeAnnReadBy(_locAnns, S.announcements);_mergeAnnReadBy(remote.announcements, S.announcements);}catch(e){}
   _savedSnapshot=_takeSnapshot(); // 更新快照
-  try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}
+  /* demo 2026-12-01：不寫本機快照 tracker_v5 */
   throttledRenderAll();
 }
 function applyPendingRemoteIfAny(){
@@ -3096,7 +3096,7 @@ async function load(){
         // V0716-02：rows/completed 改由 defects 集合供應（未遷移＝一次性遷移）；失敗＝本分頁沿用舊制（_dfReady=false）
         try{ await _dfBoot(S); }catch(e){ console.error('[defects] 初始化失敗，本分頁沿用舊 rows/completed 整包制', e); }
         _savedSnapshot=_takeSnapshot(); // 初始快照
-        try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}
+        /* demo 2026-12-01：不寫本機快照 tracker_v5 */
         window._viewCfgReady=true;   // V0727-02：雲端設定（含 viewPass）已到齊，唯讀到期檢查現在才可以判定
         setSyncStatus('online');
         startFirebaseListen();
@@ -3108,7 +3108,7 @@ async function load(){
   }
 
   // 3. 備援：localStorage
-  try{const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);if(d.rows)S=migrateState(d);}}catch(e){}
+  /* demo 2026-12-01：不讀本機快照 tracker_v5（那是正式版的資料；教學版只用自己的種子） */
   applyUnitConfig();
   // V0716-02：Firebase 在但 _fbLoad 逾時的情況，仍嘗試接上 defects（失敗＝沿用舊制）
   if(window._fbReady){ try{ await _dfBoot(S); }catch(e){ console.error('[defects] 初始化失敗（備援路徑）', e); } }
@@ -4393,7 +4393,7 @@ function _irCheckBanner(){
 function g95ForceResync(){
   if(!confirm('要「強制重抓雲端資料」嗎？\n\n用途：這台的畫面和其他人對不上、怎麼重整都不一致時。\n動作：清掉這台的離線快取後重新整理，從雲端重抓最新。\n\n• 不會刪雲端資料、也不會把你登出。\n• 建議清之前先確認沒有還沒存完的東西。'))return;
   try{ if(typeof toast==='function') toast('清快取、重抓資料中…','🔄'); }catch(e){}
-  try{ localStorage.removeItem(SK); }catch(e){}  // V0723-05 C：重抓連本機舊快照一起清＝重載後絕不把舊資料當現在顯示
+  /* demo 2026-12-01：不碰正式快照 tracker_v5 */  // V0723-05 C：重抓連本機舊快照一起清＝重載後絕不把舊資料當現在顯示
   if(typeof window._fbForceResync==='function'){ window._fbForceResync(); }
   else { try{ location.replace((location.pathname||'/')+'?cb='+Date.now()); }catch(e){ try{location.reload();}catch(_){} } }
 }
@@ -24562,7 +24562,7 @@ async function init(){
   window._hovFloors=new Set();
   renderTabBar();renderPane(activeTab);   // 先用 localStorage 畫出初始畫面，不讓使用者等白畫面
   Object.keys(TAB_DEFS).forEach(t=>{const el=document.getElementById('pane-'+t);if(el)el.style.display=(t===activeTab)?'':'none';});
-  try{const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);if(d&&d.rows)S=migrateState(d);}}catch(e){}
+  /* demo 2026-12-01：不讀本機快照 tracker_v5（那是正式版的資料；教學版只用自己的種子） */
   renderTabBar();renderPane(activeTab);
 }
 
@@ -27214,7 +27214,7 @@ function _doPasscodeLogin(){const c=((document.getElementById('login-pass')||{})
 // 🔴 V0727-02 登出要清本機資料：舊版只做 signOut()+reload，localStorage 的整份 S 快照（含客戶姓名/電話）留在機器上，
 //   共用電腦下一個人用開發者工具就看得到。現在：一律清明文快照；離線快取（IndexedDB）另外問，因為清了下次要重讀 8,989 筆。
 window._g95ClearLocalSnapshot=function(){
-  try{ localStorage.removeItem(SK); }catch(e){}
+  /* demo 2026-12-01：不碰正式快照 tracker_v5 */
   try{ localStorage.removeItem('g95_riUndo'); }catch(e){}
   try{ localStorage.removeItem('g95_dispFbSnooze'); }catch(e){}
 };

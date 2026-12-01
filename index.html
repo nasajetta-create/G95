@@ -703,7 +703,7 @@ const FIREBASE_CONFIG = {
   appId:             "1:518379622669:web:1deb196d0c5d57872e6044"
 };
 const DB_DOC = 'projects/main';
-const CODE_VERSION = 432;  // V1119-02 撥貸梯次改讀批次名稱（preview 真資料對帳發現：線上批次陣列是 第一批、第二批、11/14預計完成、第三批、第四批、第五批，用陣列順序會把第四批寫成 5）：_bdXlBatchNum 取「第N批」的 N（中文或數字），名稱不是第N批的批次不算梯次；_bdXlBatchNo 改用它、去重後由小到大｜V1119-01 階段改名＋關係戶第三類＋一鍵更正 28 戶＋報告看板 Excel 撥貸梯次（使用者 2026-11-19 定案）：①階段顯示名稱單一出處 _stgName(stage,pend,rr,forXlsx)：reinsp pend0＝可複驗、pend≥1＝可複驗(尚有缺失)；re_next 畫面＝可複驗N+1（Excel 不帶輪次）；內部 stage 代號與 _riStat 判定一律不動；報告看板第 5 格改名「可複驗（第2輪起）」照舊只收 re_next；已約／未約複驗徽章維持；撥款名單「約複驗N」是動作用語、驗屋階段摘要「安排複驗N+1」是摘要句＝不改 ②關係戶＝客戶清單類型第三個合法值；g95KindOf 多回「關」、新增 g95TypeOf 三類單一出處；isOwnerUnit 語意不變；地主／自購兩類的計數與標示改三類（撥款名單桌機手機每日回報 Excel、交屋狀態統計表與 PDF、戶況統計、客戶清單桌機手機、驗屋階段摘要已交屋小列、驗收修繕進度類型徽章、各類型下拉與篩選）；50 戶建議維持地主 30＋自購 20、關係戶不挑入 ③客戶清單一鍵更正「28 戶改關係戶」（_relFixPlan／_relFixRun·戶別用 _bdNameMap＋_bdNormTok 執行期對·唯讀灰化·confirm 列動誰留誰·先下載備份·changelog·save·當下再驗·做完顯示已完成）；空殼判定排除關係戶 ④報告看板下載 Excel：自購戶追蹤改「自購戶及關係戶追蹤」、各戶別頁備註後加「撥貸梯次」（_bdXlBatchNo＝S.payList.batches 陣列順序第幾批）、階段統計欄＝地主戶 自購戶 關係戶 未填 合計、末列總計、候選排序可交屋→可複驗→可複驗(尚有缺失)｜V1110-02 撥款看板「本週預計完成（自動）」清單每戶加可點的缺失數字（使用者 2026-11-10 定案·不在任何批次的戶也能勾不影響交屋）：①桌機加一欄「剩餘筆數」（colgroup 80px·表格 fixed·分組列 colspan 6→7）、手機卡片加一行「剩餘 N」；數字＝剩餘未完成（同 _plWkU＝compId==null 且非 hoFree＝u.rows），有勾 hoFree 加既有「不擋」小標 ②點開＝既有 _plDefOpen(k)（不另寫視窗）；查證：_plDefOpen 只靠 _plInfo(k,_bdData())，_plInfo 讀 D.st[k]（沒有就退 _riStat）、不讀批次 ⇒ 非批次戶原本就能開 ③_plDefCell 加選用欄 I.all（全部未完成·有給就用它決定可不可點＝全是不擋的戶也能點開取消勾）與 I.lb（手機字首）；舊呼叫點不給＝行為不變；新增 _plWkDefI(u,D) ④_plDefSave 存檔後先 _plWkMemo=null 再 renderPayList＝本週清單一定拿新值重算（hoFree 讓戶掉出名單或改類別） ⑤唯讀照舊能點開看、視窗內灰化 ⑥煙測 paylist ㉒ 區段
+const CODE_VERSION = 433;  // V1201-01 本機快照 tracker_v5 從 localStorage 搬到 IndexedDB（使用者 2026-12-01 定案·同網域 localStorage 5,046K 字元其中 tracker_v5 佔 4,505K、害工作台 Firestore SDK 爆 INTERNAL ASSERTION FAILED）：內容不變（仍是整個 S 的 JSON）只換存放地方，DB g95_snap／store kv／key tracker_v5；①寫入點（防抖 _skSnapWrite、manualSave、save 的 visibilitychange、applyRemote 尾、開機雲端載入成功）全走 _skSnapSave（非同步、失敗退回 localStorage）②讀取 _skSnapRead：IndexedDB 為主、沒有才讀 localStorage 舊值並搬進 IndexedDB，寫成功即 removeItem 舊鍵 ③init 改非同步讀快照，雲端 S 已就位（_skCloudS）或 defects 已接上（_dfActive）或 S 已被換過＝丟棄不套 ④load 備援路徑改 await 讀 ⑤重抓與登出 _skSnapClear 兩邊一起清、等清完才重載、清完本分頁不再寫快照 ⑥IndexedDB 開不了＝本分頁退回 localStorage 舊行為 ⑦煙測 smoke_g95_idbsnap｜V1119-02撥貸梯次改讀批次名稱（preview 真資料對帳發現：線上批次陣列是 第一批、第二批、11/14預計完成、第三批、第四批、第五批，用陣列順序會把第四批寫成 5）：_bdXlBatchNum 取「第N批」的 N（中文或數字），名稱不是第N批的批次不算梯次；_bdXlBatchNo 改用它、去重後由小到大｜V1119-01 階段改名＋關係戶第三類＋一鍵更正 28 戶＋報告看板 Excel 撥貸梯次（使用者 2026-11-19 定案）：①階段顯示名稱單一出處 _stgName(stage,pend,rr,forXlsx)：reinsp pend0＝可複驗、pend≥1＝可複驗(尚有缺失)；re_next 畫面＝可複驗N+1（Excel 不帶輪次）；內部 stage 代號與 _riStat 判定一律不動；報告看板第 5 格改名「可複驗（第2輪起）」照舊只收 re_next；已約／未約複驗徽章維持；撥款名單「約複驗N」是動作用語、驗屋階段摘要「安排複驗N+1」是摘要句＝不改 ②關係戶＝客戶清單類型第三個合法值；g95KindOf 多回「關」、新增 g95TypeOf 三類單一出處；isOwnerUnit 語意不變；地主／自購兩類的計數與標示改三類（撥款名單桌機手機每日回報 Excel、交屋狀態統計表與 PDF、戶況統計、客戶清單桌機手機、驗屋階段摘要已交屋小列、驗收修繕進度類型徽章、各類型下拉與篩選）；50 戶建議維持地主 30＋自購 20、關係戶不挑入 ③客戶清單一鍵更正「28 戶改關係戶」（_relFixPlan／_relFixRun·戶別用 _bdNameMap＋_bdNormTok 執行期對·唯讀灰化·confirm 列動誰留誰·先下載備份·changelog·save·當下再驗·做完顯示已完成）；空殼判定排除關係戶 ④報告看板下載 Excel：自購戶追蹤改「自購戶及關係戶追蹤」、各戶別頁備註後加「撥貸梯次」（_bdXlBatchNo＝S.payList.batches 陣列順序第幾批）、階段統計欄＝地主戶 自購戶 關係戶 未填 合計、末列總計、候選排序可交屋→可複驗→可複驗(尚有缺失)
 window._CODE_VERSION = CODE_VERSION;  // V0701-43：曝露給 classic script 用（module 作用域隔離）
 window._PREVIEW = /preview\.html$/i.test(location.pathname||'');  // 檔名為 preview.html＝預覽模式：不寫版本號、不影響正式版
 
@@ -1835,7 +1835,7 @@ if(window._LOGIN_GATE){
 <div id="mnav" class="no-print"></div><!-- V0717-07 手機底部五格導覽（renderTabBar→_mnavSync 渲染） -->
 <div class="shell">
   <div class="page-hdr"><span id="app-title" class="mob-hdr-hide">工程缺失追蹤系統</span><button class="hdr-icon-btn no-print mob-hdr-hide" onclick="renameApp()" title="改系統名稱"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button> <span class="mob-hdr-hide">多人協作 · 即時同步</span>
-    <span class="hdr-seg"><span style="font-weight:600" id="hdr-ver">V1119-02</span><span id="sync-indicator" style="cursor:pointer" onclick="manualSave()" title="點擊立即儲存"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>連線中…</span><span id="user-count" style="display:none" title="目前開啟此系統的使用人數"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="7" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>1 人</span><span id="df-cnt" title="此裝置目前載入的缺失筆數（未完成＋已完成）。兩台數字不同＝資料未同步，請點「重抓」" style="font-size:12px;opacity:.9"></span><span onclick="g95ForceResync()" style="cursor:pointer" title="強制重抓雲端資料：清掉這台的離線快取後重新整理。畫面和別人對不上、怎麼重整都不一致時用（不會刪雲端、不會登出）"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>重抓</span></span><!-- V0717-08：狀態合併一框（使用者：不要很多按鈕、合併成大框再分割） -->
+    <span class="hdr-seg"><span style="font-weight:600" id="hdr-ver">V1201-01</span><span id="sync-indicator" style="cursor:pointer" onclick="manualSave()" title="點擊立即儲存"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>連線中…</span><span id="user-count" style="display:none" title="目前開啟此系統的使用人數"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="7" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>1 人</span><span id="df-cnt" title="此裝置目前載入的缺失筆數（未完成＋已完成）。兩台數字不同＝資料未同步，請點「重抓」" style="font-size:12px;opacity:.9"></span><span onclick="g95ForceResync()" style="cursor:pointer" title="強制重抓雲端資料：清掉這台的離線快取後重新整理。畫面和別人對不上、怎麼重整都不一致時用（不會刪雲端、不會登出）"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>重抓</span></span><!-- V0717-08：狀態合併一框（使用者：不要很多按鈕、合併成大框再分割） -->
     <span class="hdr-seg no-print" style="margin-left:auto">
       <button class="m-hide" onclick="window.open('intro.html','_blank')" title="開啟系統介紹說明（新分頁）"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg> 介紹</button><button class="m-hide" onclick="window.open('manual/','_blank')" title="開啟使用說明書（新分頁）：操作步驟、狀況排除、可搜尋可發問"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-2.5"/></svg> 說明</button><button class="m-hide" onclick="g95FullBackup()" title="匯出完整備份 JSON（含缺失／交屋／設定／使照進度，建議每週一次、結案必做）"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> 匯出備份</button><button class="m-hide" onclick="document.getElementById('g95RestoreInp').click()" title="用完整備份 JSON 覆蓋雲端目前全部資料（重大操作，需 MONGA＋二次確認）"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg> 還原備份</button><input type="file" id="g95RestoreInp" accept=".json,application/json" style="display:none" onchange="g95FullRestore(this.files[0]);this.value=''"><button id="logout-btn" onclick="_doLogout()" style="display:none">登出</button><button class="m-only mob-hdr-hide" id="tab-menu-btn" onclick="g95TabMenu()"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="3" y="3" width="18" height="18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg> 看板</button><button id="tab-cancel-btn" onclick="cancelTabEditMode()" style="display:none">✕ 取消</button><button id="tab-edit-btn" class="mob-hdr-hide" onclick="toggleTabEditMode()"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="4" y="11" width="16" height="10"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> 編輯排序</button><button id="theme-toggle" class="m-hide" onclick="toggleTheme()"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg> 深色</button>
     </span>
@@ -2908,8 +2908,78 @@ function _dispatchCandsSync(){
 }
 // ── V0724-01 ①②：本機快照防抖寫入（JSON.stringify(S)≈2.5MB/56ms；save 每次立即寫＋遠端每批寫＝卡頓主力）──
 // 排程 2 秒後寫一次；分頁隱藏時立即 flush（保底不掉快照）。快照僅供開機顯示用，defects 就緒後一律以雲端重組為準。
+// ── V1201-01：本機快照（整個 S 的 JSON，內容不變）從 localStorage 搬到 IndexedDB（DB g95_snap／store kv／key tracker_v5）──
+//   原因：nasajetta-create.github.io 同網域（G95／dispatch／workbench 共用）localStorage 用到 5,046K 字元，tracker_v5 一份就佔 4,505K，
+//   滿了害同網域的 Firestore SDK 爆 INTERNAL ASSERTION FAILED。只換存放地方，不改資料層／同步層／defects 任何判斷。
+//   ①所有寫入點一律走 _skSnapSave()（非同步、失敗吞掉）②讀取 _skSnapRead()：IndexedDB 為主，沒有才讀 localStorage 舊值並搬進 IndexedDB
+//   ③IndexedDB 寫成功＝順手 localStorage.removeItem(SK) 釋放空間（prev.html／demo.html 仍會寫舊鍵，下一次寫入就清掉）
+//   ④IndexedDB 開不了（隱私模式等）＝本分頁退回 localStorage 舊行為 ⑤清除 _skSnapClear()：兩邊一起清，清完本分頁不再寫快照（之後一定重載）
+var _SK_DB='g95_snap', _SK_ST='kv', _skIdbP=null, _skIdbBad=false, _skSnapOff=false;
+function _skIdb(){
+  if(_skIdbBad) return Promise.reject(new Error('idb off'));
+  if(_skIdbP) return _skIdbP;
+  _skIdbP=new Promise(function(res,rej){
+    var done=false;
+    function fail(e){ if(done) return; done=true; _skIdbBad=true; _skIdbP=null; try{ console.warn('[快照] IndexedDB 不可用，本分頁退回 localStorage', e); }catch(_){} rej(e||new Error('idb')); }
+    try{
+      if(typeof indexedDB==='undefined'||!indexedDB){ fail(new Error('no indexedDB')); return; }
+      var q=indexedDB.open(_SK_DB,1);
+      q.onupgradeneeded=function(){ try{ if(!q.result.objectStoreNames.contains(_SK_ST)) q.result.createObjectStore(_SK_ST); }catch(e){} };
+      q.onsuccess=function(){
+        var db=q.result;
+        if(done){ try{ db.close(); }catch(e){} return; }
+        done=true;
+        try{ db.onversionchange=function(){ try{ db.close(); }catch(e){} _skIdbP=null; }; }catch(e){}
+        res(db);
+      };
+      q.onerror=function(){ fail(q.error); };
+      setTimeout(function(){ fail(new Error('IndexedDB 開啟逾時')); }, 4000);
+    }catch(e){ fail(e); }
+  });
+  return _skIdbP;
+}
+function _skIdbReq(mode, fn){
+  return _skIdb().then(function(db){
+    return new Promise(function(res,rej){
+      var tx, r;
+      try{ tx=db.transaction(_SK_ST, mode); r=fn(tx.objectStore(_SK_ST)); }catch(e){ rej(e); return; }
+      tx.oncomplete=function(){ res(r?r.result:undefined); };
+      tx.onerror=tx.onabort=function(){ rej(tx.error||new Error('IndexedDB 交易失敗')); };
+    });
+  });
+}
+function _skSnapPut(str){
+  return _skIdbReq('readwrite', function(st){ return st.put(str, SK); })
+    .then(function(){ try{ localStorage.removeItem(SK); }catch(e){} return true; });
+}
+// 共用「寫快照」：立即把目前 S 序列化（內容＝寫入當下的 S），非同步寫進 IndexedDB；失敗退回 localStorage 舊行為
+function _skSnapSave(){
+  if(_skSnapT){ clearTimeout(_skSnapT); _skSnapT=null; }
+  if(_skSnapOff) return;
+  var str; try{ str=JSON.stringify(S); }catch(e){ return; }
+  if(_skIdbBad){ try{ localStorage.setItem(SK, str); }catch(e){} return; }
+  _skSnapPut(str).catch(function(){ try{ localStorage.setItem(SK, str); }catch(e){} });
+}
+// 讀快照：回傳 Promise<字串|null>，永不 reject
+function _skSnapRead(){
+  function lsGet(){ try{ return localStorage.getItem(SK); }catch(e){ return null; } }
+  return _skIdbReq('readonly', function(st){ return st.get(SK); }).then(function(v){
+    if(typeof v==='string' && v){ try{ localStorage.removeItem(SK); }catch(e){} return v; }   // IndexedDB 為主；舊鍵（含別頁剛寫回的）直接放掉
+    var ls=lsGet();
+    if(ls && !_skSnapOff){ _skSnapPut(ls).catch(function(){}); }   // 搬家：舊值原封寫進 IndexedDB，成功才移除 localStorage 舊鍵
+    return ls;
+  }, function(){ return lsGet(); }).catch(function(){ return null; });
+}
+// 清快照（重抓／登出）：兩邊一起清；回傳 Promise（最多等 1.5 秒），清完本分頁不再寫快照
+function _skSnapClear(){
+  _skSnapOff=true;
+  if(_skSnapT){ clearTimeout(_skSnapT); _skSnapT=null; }
+  try{ localStorage.removeItem(SK); }catch(e){}
+  var p=_skIdbReq('readwrite', function(st){ return st.delete(SK); }).catch(function(){});
+  return Promise.race([p, new Promise(function(r){ setTimeout(r, 1500); })]);
+}
 var _skSnapT=null;
-function _skSnapWrite(){ _skSnapT=null; try{ localStorage.setItem(SK, JSON.stringify(S)); }catch(e){} }
+function _skSnapWrite(){ _skSnapT=null; _skSnapSave(); }
 function _skSnapSchedule(){ if(_skSnapT) return; _skSnapT=setTimeout(_skSnapWrite, 2000); }
 function _skSnapFlush(){ if(_skSnapT){ clearTimeout(_skSnapT); _skSnapWrite(); } }
 document.addEventListener('visibilitychange', function(){ try{ if(document.visibilityState==='hidden') _skSnapFlush(); }catch(e){} });
@@ -2999,7 +3069,7 @@ function manualSave(){
     return;
   }
   if(!window._fbSave)return;
-  try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}
+  try{_skSnapSave();}catch(e){}   // V1201-01：手動儲存仍立即寫快照（V0724-01 定的保底），改寫 IndexedDB
   clearTimeout(_saveTimer);
   _saveTimer=null;
   _doSave();
@@ -3009,7 +3079,7 @@ document.addEventListener('visibilitychange',function(){
   try{
     if(document.visibilityState==='hidden'&&_saveTimer){
       if(window._VIEW_ONLY||window._versionBlocked||!window._fbSave)return;
-      try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}
+      try{_skSnapSave();}catch(e){}   // V1201-01：改寫 IndexedDB
       clearTimeout(_saveTimer);_saveTimer=null;_doSave();
     }
   }catch(e){}
@@ -3157,7 +3227,7 @@ function applyRemote(d, _meta){
   try{ const _m=_plWkMerge(_locPW, remote.payWeek); if(_m!==undefined){ _pwFix=JSON.stringify(_m)!==JSON.stringify(remote.payWeek); S.payWeek=_m; } }catch(e){}
   _savedSnapshot=_takeSnapshot(); // 更新快照
   if(_pwFix&&_savedSnapshot){ try{ _savedSnapshot.payWeek=(remote.payWeek===undefined)?undefined:JSON.parse(JSON.stringify(remote.payWeek)); setTimeout(function(){ try{ if(!window._VIEW_ONLY)save(); }catch(e){} },0); }catch(e){} }
-  try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}
+  try{_skSnapSave();}catch(e){}   // V1201-01：改寫 IndexedDB（時機不變＝立即）
   throttledRenderAll();
 }
 function applyPendingRemoteIfAny(){
@@ -3205,10 +3275,11 @@ async function load(){
       if(remote==='__TIMEOUT__')remote=await withTimeout(12000);
       if(remote&&remote!=='__TIMEOUT__'&&remote.rows){
         S=migrateState(remote);applyUnitConfig();
+        window._skCloudS=true;   // V1201-01：雲端 S 已就位＝init() 之後才讀到的本機快照一律丟棄、不套
         // V0716-02：rows/completed 改由 defects 集合供應（未遷移＝一次性遷移）；失敗＝本分頁沿用舊制（_dfReady=false）
         try{ await _dfBoot(S); }catch(e){ console.error('[defects] 初始化失敗，本分頁沿用舊 rows/completed 整包制', e); }
         _savedSnapshot=_takeSnapshot(); // 初始快照
-        try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}
+        try{_skSnapSave();}catch(e){}   // V1201-01：改寫 IndexedDB
         window._viewCfgReady=true;   // V0727-02：雲端設定（含 viewPass）已到齊，唯讀到期檢查現在才可以判定
         setSyncStatus('online');
         startFirebaseListen();
@@ -3220,7 +3291,7 @@ async function load(){
   }
 
   // 3. 備援：localStorage
-  try{const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);if(d.rows)S=migrateState(d);}}catch(e){}
+  try{const s=await _skSnapRead();if(s){const d=JSON.parse(s);if(d.rows)S=migrateState(d);}}catch(e){}   // V1201-01：IndexedDB 為主、沒有才讀 localStorage 舊值
   applyUnitConfig();
   // V0716-02：Firebase 在但 _fbLoad 逾時的情況，仍嘗試接上 defects（失敗＝沿用舊制）
   if(window._fbReady){ try{ await _dfBoot(S); }catch(e){ console.error('[defects] 初始化失敗（備援路徑）', e); } }
@@ -4510,9 +4581,13 @@ function _irCheckBanner(){
 function g95ForceResync(){
   if(!confirm('要「強制重抓雲端資料」嗎？\n\n用途：這台的畫面和其他人對不上、怎麼重整都不一致時。\n動作：清掉這台的離線快取後重新整理，從雲端重抓最新。\n\n• 不會刪雲端資料、也不會把你登出。\n• 建議清之前先確認沒有還沒存完的東西。'))return;
   try{ if(typeof toast==='function') toast('清快取、重抓資料中…','🔄'); }catch(e){}
-  try{ localStorage.removeItem(SK); }catch(e){}  // V0723-05 C：重抓連本機舊快照一起清＝重載後絕不把舊資料當現在顯示
-  if(typeof window._fbForceResync==='function'){ window._fbForceResync(); }
-  else { try{ location.replace((location.pathname||'/')+'?cb='+Date.now()); }catch(e){ try{location.reload();}catch(_){} } }
+  // V0723-05 C：重抓連本機舊快照一起清＝重載後絕不把舊資料當現在顯示（V1201-01：localStorage＋IndexedDB 兩邊一起清，等清完再往下）
+  var _go=function(){
+    if(typeof window._fbForceResync==='function'){ window._fbForceResync(); }
+    else { try{ location.replace((location.pathname||'/')+'?cb='+Date.now()); }catch(e){ try{location.reload();}catch(_){} } }
+  };
+  var _p=null; try{ _p=_skSnapClear(); }catch(e){}
+  if(_p&&_p.then) _p.then(_go,_go); else _go();
 }
 
 // ── V0723-01：閒置守門（①）＋回前景自動重整（②）＝斷「舊分頁把舊狀態存回去」──
@@ -26648,8 +26723,18 @@ async function init(){
   window._hovFloors=new Set();
   renderTabBar();renderPane(activeTab);   // 先用 localStorage 畫出初始畫面，不讓使用者等白畫面
   Object.keys(TAB_DEFS).forEach(t=>{const el=document.getElementById('pane-'+t);if(el)el.style.display=(t===activeTab)?'':'none';});
-  try{const s=localStorage.getItem(SK);if(s){const d=JSON.parse(s);if(d&&d.rows)S=migrateState(d);}}catch(e){}
   renderTabBar();renderPane(activeTab);
+  // V1201-01：快照改從 IndexedDB 非同步讀（_skSnapRead：IndexedDB 為主、沒有才讀 localStorage 舊值）。
+  //   🔴 讀到時只有「S 沒被換過＋雲端 S 未就位（_skCloudS）＋defects 未接上（_dfActive）」才套，否則丟棄＝絕不拿快照蓋掉已從雲端載入的 S
+  const _S0=S;
+  _skSnapRead().then(function(s){
+    try{
+      if(!s) return;
+      if(S!==_S0||window._skCloudS||window._dfActive){ console.log('[快照] 雲端資料已就位，丟棄本機快照不套'); return; }
+      const d=JSON.parse(s);
+      if(d&&d.rows){ S=migrateState(d); renderTabBar(); renderPane(activeTab); }
+    }catch(e){}
+  });
 }
 
 // ── 啟動 ──────────────────────────────────────────────────────────────────
@@ -29299,16 +29384,20 @@ function _doGoogleLogin(){_loginMsg('登入中…');(window._authSignInGoogle?wi
 function _doPasscodeLogin(){const c=((document.getElementById('login-pass')||{}).value||'').trim();if(!_passcodeOk(c)){_loginMsg('通行碼錯誤或已過期');return;}_loginMsg('進入檢視模式…');(window._authSignInAnon?window._authSignInAnon():Promise.reject(new Error('未啟用'))).catch(function(e){_loginMsg('失敗：'+((e&&e.message)||e));});}
 // 🔴 V0727-02 登出要清本機資料：舊版只做 signOut()+reload，localStorage 的整份 S 快照（含客戶姓名/電話）留在機器上，
 //   共用電腦下一個人用開發者工具就看得到。現在：一律清明文快照；離線快取（IndexedDB）另外問，因為清了下次要重讀 8,989 筆。
+//   V1201-01：快照已搬到 IndexedDB（g95_snap）＝這裡兩邊一起清，回傳 Promise（最多等 1.5 秒）
 window._g95ClearLocalSnapshot=function(){
-  try{ localStorage.removeItem(SK); }catch(e){}
+  var p=null;
+  try{ p=_skSnapClear(); }catch(e){ try{ localStorage.removeItem(SK); }catch(_){} }
   try{ localStorage.removeItem('g95_riUndo'); }catch(e){}
   try{ localStorage.removeItem('g95_dispFbSnooze'); }catch(e){}
+  return p||Promise.resolve();
 };
 function _doLogout(){
-  try{ window._g95ClearLocalSnapshot(); }catch(e){}
+  var _clr=null;
+  try{ _clr=window._g95ClearLocalSnapshot(); }catch(e){}
   var alsoCache=false;
   try{ alsoCache=confirm('這台是共用電腦嗎？\n\n按「確定」＝連離線快取一起清掉（最安全，但下次登入要重新下載全部資料、比較慢）。\n按「取消」＝只清本機明文快照（一般自己的電腦選這個）。'); }catch(e){}
-  var done=function(){ location.replace((location.pathname||'/')+'?cb='+Date.now()); };
+  var done=function(){ var go=function(){ location.replace((location.pathname||'/')+'?cb='+Date.now()); }; if(_clr&&_clr.then) _clr.then(go,go); else go(); };   // V1201-01：等 IndexedDB 快照清完才重載
   var fin=function(){ if(window._authSignOut){ window._authSignOut().then(done,done); } else done(); };
   if(alsoCache && typeof window._fbWipeCache==='function'){ window._fbWipeCache().then(fin,fin); }
   else fin();
@@ -29695,4 +29784,4 @@ try{
 </body>
 </html>
 
-<!-- v1119-02 index -->
+<!-- v1201-01 index -->
