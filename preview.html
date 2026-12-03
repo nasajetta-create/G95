@@ -703,7 +703,7 @@ const FIREBASE_CONFIG = {
   appId:             "1:518379622669:web:1deb196d0c5d57872e6044"
 };
 const DB_DOC = 'projects/main';
-const CODE_VERSION = 435;  // V1203-02 交屋進度卡兩處修正（preview 線上實看抓到）：①存圖改走 _bdHcShotOpts＋html2canvas onclone，把複製出來的那份撐到完整寬再拍，視窗比卡片窄或手機也存得到整張（原本走 _capEl 只拍得到看得見的寬度，右邊會被切）②卡片最小寬 960 改 900，與驗屋階段摘要的表格同寬｜V1203-01 報告看板最上面新增「交屋進度卡」（#bd-hc·示意圖 G95交屋進度卡_報告看板示意圖_v2_20261203 定案·使用者 2026-12-03：只有一個版本、內部與業主看同一張）：①九格＝已交屋、未約初驗、0缺失未約複驗、0缺失已約複驗、可交屋、待安排小計、初驗後修繕中、複驗後修繕中、修繕中小計，分已完成／業主端／金藏營造端三區，每格戶數＋佔全案%＋A棟B棟店鋪 ②零新判定＝全讀 _bdData 的 D.m 與 D.st，已約未約沿用 re1/re0 與 _bdReNextBooked ③未完成缺失明細＝7、8 兩格那些戶的未完成缺失扣掉勾了不影響交屋的：廠商別前 5 名與其他、預計完成（planDone 最晚一天·不排除任何日期）、未填日期、已逾期 ④廠商顯示名 _bdHcVName 只去掉代號與(業)·不猜工項 ⑤階段 none 但已排初驗日的戶不在九格內·有的話卡片下方寫出戶數 ⑥存圖鈕 _bdHcShot 走 _capEl·載入中灰化與停用同其他區塊 ⑦無手機分流（renderBoard 單一響應式·窄螢幕 .bdwrap 橫捲）；新煙測 smoke_g95_hc｜V1201-01 本機快照 tracker_v5 從 localStorage 搬到 IndexedDB（使用者 2026-12-01 定案·同網域 localStorage 5,046K 字元其中 tracker_v5 佔 4,505K、害工作台 Firestore SDK 爆 INTERNAL ASSERTION FAILED）：內容不變（仍是整個 S 的 JSON）只換存放地方，DB g95_snap／store kv／key tracker_v5；①寫入點（防抖 _skSnapWrite、manualSave、save 的 visibilitychange、applyRemote 尾、開機雲端載入成功）全走 _skSnapSave（非同步、失敗退回 localStorage）②讀取 _skSnapRead：IndexedDB 為主、沒有才讀 localStorage 舊值並搬進 IndexedDB，寫成功即 removeItem 舊鍵 ③init 改非同步讀快照，雲端 S 已就位（_skCloudS）或 defects 已接上（_dfActive）或 S 已被換過＝丟棄不套 ④load 備援路徑改 await 讀 ⑤重抓與登出 _skSnapClear 兩邊一起清、等清完才重載、清完本分頁不再寫快照 ⑥IndexedDB 開不了＝本分頁退回 localStorage 舊行為 ⑦煙測 smoke_g95_idbsnap
+const CODE_VERSION = 436;  // V1203-03 交屋進度卡廠商名稱統一成「廠商(工項)」（使用者 2026-12-03 定案）：①_bdHcVName 去代號後，「工項(廠商)」寫法照 _BDHC_VSWAP 對照表（27 家）前後對調，例 玄關門(金亞)→金亞(玄關門)；永大電梯→永大(電梯) ②分不出廠商與工項的（兆璞決議事項、歡喜、瓦斯、金藏(工務所判定)、金藏(點工)、繪圖QL、磁磚美容(未發包)）與表上沒有的新廠商＝維持去代號後原名 ③去代號改成可連續去多段（F411、H598鐵捲門(元群)→元群(鐵捲門)） ④只動交屋進度卡顯示名，其他看板不變｜V1203-02 交屋進度卡兩處修正（preview 線上實看抓到）：①存圖改走 _bdHcShotOpts＋html2canvas onclone，把複製出來的那份撐到完整寬再拍，視窗比卡片窄或手機也存得到整張（原本走 _capEl 只拍得到看得見的寬度，右邊會被切）②卡片最小寬 960 改 900，與驗屋階段摘要的表格同寬｜V1203-01 報告看板最上面新增「交屋進度卡」（#bd-hc·示意圖 G95交屋進度卡_報告看板示意圖_v2_20261203 定案·使用者 2026-12-03：只有一個版本、內部與業主看同一張）：①九格＝已交屋、未約初驗、0缺失未約複驗、0缺失已約複驗、可交屋、待安排小計、初驗後修繕中、複驗後修繕中、修繕中小計，分已完成／業主端／金藏營造端三區，每格戶數＋佔全案%＋A棟B棟店鋪 ②零新判定＝全讀 _bdData 的 D.m 與 D.st，已約未約沿用 re1/re0 與 _bdReNextBooked ③未完成缺失明細＝7、8 兩格那些戶的未完成缺失扣掉勾了不影響交屋的：廠商別前 5 名與其他、預計完成（planDone 最晚一天·不排除任何日期）、未填日期、已逾期 ④廠商顯示名 _bdHcVName 只去掉代號與(業)·不猜工項 ⑤階段 none 但已排初驗日的戶不在九格內·有的話卡片下方寫出戶數 ⑥存圖鈕 _bdHcShot 走 _capEl·載入中灰化與停用同其他區塊 ⑦無手機分流（renderBoard 單一響應式·窄螢幕 .bdwrap 橫捲）；新煙測 smoke_g95_hc
 window._CODE_VERSION = CODE_VERSION;  // V0701-43：曝露給 classic script 用（module 作用域隔離）
 window._PREVIEW = /preview\.html$/i.test(location.pathname||'');  // 檔名為 preview.html＝預覽模式：不寫版本號、不影響正式版
 
@@ -12812,9 +12812,11 @@ function _bdStageShot(){if(_bdLdBlock())return;try{_capEl(document.getElementByI
       5 可交屋＝D.m.del　6＝2+3+4+5　7 初驗後修繕中＝D.m.rep　8 複驗後修繕中＝D.m.rer　9＝7+8
       棟別＝_bdBrk（位置：A棟／B棟／店鋪）；% 的分母＝全案戶數 D.keys.length
    🔴 未完成缺失明細＝7、8 兩格那些戶的 pendRows 扣掉勾了不影響交屋（hoFree）的；預計完成＝有填預計完成日（planDone）裡最晚的一天，不排除任何日期；
-      已逾期＝預計完成日早於今天；廠商別顯示名＝_bdHcVName（只去掉前面代號與「(業)」，不猜工項）。
+      已逾期＝預計完成日早於今天；廠商別顯示名＝_bdHcVName：去掉前面代號與「(業)」後，一律寫成「廠商(工項)」；「工項(廠商)」寫法靠 _BDHC_VSWAP 對照表對調，表上沒有的維持原名（不猜）。
    🔴 階段 none 但已排初驗日（hu.planDate）的戶不屬於九格任何一格 ⇒ H.rest>0 時卡片下方主動寫出幾戶（不可默默少掉）。 */
-function _bdHcVName(v){ var s=String(v||'').trim(); if(!s)return '未填廠商'; var t=s.replace(/^[A-Za-z]?\d+[A-Za-z]?(?:-[0-9A-Za-z]+)?\s*/,'').replace(/^[(（]業[)）]\s*/,''); return t||s; }
+var _BDHC_VSWAP={'裝修(草厝)':1,'石材(大中福國)':1,'監控(宗亞)':1,'木地板(諾貝達)':1,'淋浴拉門(毅太)':1,'鋁窗(三協)':1,'鋁門(祐生)':1,'玻璃(元璋)':1,'電子鎖(詮博)':1,'玄關門(金亞)':1,'廚具(合祥)':1,'浴櫃(新龍)':1,'清潔(能杰)':1,'防水(大信)':1,'矽利康(明朗)':1,'矽利康(正格)':1,'輕隔間A(正喬)':1,'輕隔間B(紳易)':1,'油漆(璟福)':1,'鐵捲門(元群)':1,'防火門(翔第)':1,'金屬(福青)':1,'曬衣架(芯宇)':1,'鋁窗美容(佑達)':1,'鐵件(南揚)':1,'磁磚美容(煌翔)':1,'玻璃美容(保持潔)':1};  // 「工項(廠商)」寫法的廠商名＝前後對調成「廠商(工項)」（使用者 2026-12-03 定案·表上沒有的維持去代號後原名）
+var _BDHC_VFIX={'永大電梯':'永大(電梯)'};
+function _bdHcVName(v){ var s=String(v||'').trim(); if(!s)return '未填廠商'; var t=s.replace(/^(?:[A-Za-z]?\d+[A-Za-z]?(?:-[0-9A-Za-z]+)?[、,，\s]*)+/,'').replace(/^[(（]業[)）]\s*/,''); if(!t)return s; if(_BDHC_VFIX[t])return _BDHC_VFIX[t]; if(_BDHC_VSWAP[t]){ var m=t.match(/^(.+?)[(（](.+)[)）]$/); if(m)return m[2]+'('+m[1]+')'; } return t; }
 function _bdHcPct(n,t){ return t?((Math.round(n/t*1000)/10).toFixed(1)+'%'):'—'; }
 function _bdHcDate(p,today){ var y=String(p).slice(0,4), md=String(p).slice(5,7)+'/'+String(p).slice(8,10); return (y===String(today).slice(0,4))?md:(y+'/'+md); }
 function _bdHcData(D){
@@ -29880,4 +29882,4 @@ try{
 </body>
 </html>
 
-<!-- v1203-02 preview -->
+<!-- v1203-03 preview -->
