@@ -703,7 +703,7 @@ const FIREBASE_CONFIG = {
   appId:             "1:518379622669:web:1deb196d0c5d57872e6044"
 };
 const DB_DOC = 'projects/main';
-const CODE_VERSION = 433;  // V1201-01 本機快照 tracker_v5 從 localStorage 搬到 IndexedDB（使用者 2026-12-01 定案·同網域 localStorage 5,046K 字元其中 tracker_v5 佔 4,505K、害工作台 Firestore SDK 爆 INTERNAL ASSERTION FAILED）：內容不變（仍是整個 S 的 JSON）只換存放地方，DB g95_snap／store kv／key tracker_v5；①寫入點（防抖 _skSnapWrite、manualSave、save 的 visibilitychange、applyRemote 尾、開機雲端載入成功）全走 _skSnapSave（非同步、失敗退回 localStorage）②讀取 _skSnapRead：IndexedDB 為主、沒有才讀 localStorage 舊值並搬進 IndexedDB，寫成功即 removeItem 舊鍵 ③init 改非同步讀快照，雲端 S 已就位（_skCloudS）或 defects 已接上（_dfActive）或 S 已被換過＝丟棄不套 ④load 備援路徑改 await 讀 ⑤重抓與登出 _skSnapClear 兩邊一起清、等清完才重載、清完本分頁不再寫快照 ⑥IndexedDB 開不了＝本分頁退回 localStorage 舊行為 ⑦煙測 smoke_g95_idbsnap｜V1119-02撥貸梯次改讀批次名稱（preview 真資料對帳發現：線上批次陣列是 第一批、第二批、11/14預計完成、第三批、第四批、第五批，用陣列順序會把第四批寫成 5）：_bdXlBatchNum 取「第N批」的 N（中文或數字），名稱不是第N批的批次不算梯次；_bdXlBatchNo 改用它、去重後由小到大｜V1119-01 階段改名＋關係戶第三類＋一鍵更正 28 戶＋報告看板 Excel 撥貸梯次（使用者 2026-11-19 定案）：①階段顯示名稱單一出處 _stgName(stage,pend,rr,forXlsx)：reinsp pend0＝可複驗、pend≥1＝可複驗(尚有缺失)；re_next 畫面＝可複驗N+1（Excel 不帶輪次）；內部 stage 代號與 _riStat 判定一律不動；報告看板第 5 格改名「可複驗（第2輪起）」照舊只收 re_next；已約／未約複驗徽章維持；撥款名單「約複驗N」是動作用語、驗屋階段摘要「安排複驗N+1」是摘要句＝不改 ②關係戶＝客戶清單類型第三個合法值；g95KindOf 多回「關」、新增 g95TypeOf 三類單一出處；isOwnerUnit 語意不變；地主／自購兩類的計數與標示改三類（撥款名單桌機手機每日回報 Excel、交屋狀態統計表與 PDF、戶況統計、客戶清單桌機手機、驗屋階段摘要已交屋小列、驗收修繕進度類型徽章、各類型下拉與篩選）；50 戶建議維持地主 30＋自購 20、關係戶不挑入 ③客戶清單一鍵更正「28 戶改關係戶」（_relFixPlan／_relFixRun·戶別用 _bdNameMap＋_bdNormTok 執行期對·唯讀灰化·confirm 列動誰留誰·先下載備份·changelog·save·當下再驗·做完顯示已完成）；空殼判定排除關係戶 ④報告看板下載 Excel：自購戶追蹤改「自購戶及關係戶追蹤」、各戶別頁備註後加「撥貸梯次」（_bdXlBatchNo＝S.payList.batches 陣列順序第幾批）、階段統計欄＝地主戶 自購戶 關係戶 未填 合計、末列總計、候選排序可交屋→可複驗→可複驗(尚有缺失)
+const CODE_VERSION = 435;  // V1203-02 交屋進度卡兩處修正（preview 線上實看抓到）：①存圖改走 _bdHcShotOpts＋html2canvas onclone，把複製出來的那份撐到完整寬再拍，視窗比卡片窄或手機也存得到整張（原本走 _capEl 只拍得到看得見的寬度，右邊會被切）②卡片最小寬 960 改 900，與驗屋階段摘要的表格同寬｜V1203-01 報告看板最上面新增「交屋進度卡」（#bd-hc·示意圖 G95交屋進度卡_報告看板示意圖_v2_20261203 定案·使用者 2026-12-03：只有一個版本、內部與業主看同一張）：①九格＝已交屋、未約初驗、0缺失未約複驗、0缺失已約複驗、可交屋、待安排小計、初驗後修繕中、複驗後修繕中、修繕中小計，分已完成／業主端／金藏營造端三區，每格戶數＋佔全案%＋A棟B棟店鋪 ②零新判定＝全讀 _bdData 的 D.m 與 D.st，已約未約沿用 re1/re0 與 _bdReNextBooked ③未完成缺失明細＝7、8 兩格那些戶的未完成缺失扣掉勾了不影響交屋的：廠商別前 5 名與其他、預計完成（planDone 最晚一天·不排除任何日期）、未填日期、已逾期 ④廠商顯示名 _bdHcVName 只去掉代號與(業)·不猜工項 ⑤階段 none 但已排初驗日的戶不在九格內·有的話卡片下方寫出戶數 ⑥存圖鈕 _bdHcShot 走 _capEl·載入中灰化與停用同其他區塊 ⑦無手機分流（renderBoard 單一響應式·窄螢幕 .bdwrap 橫捲）；新煙測 smoke_g95_hc｜V1201-01 本機快照 tracker_v5 從 localStorage 搬到 IndexedDB（使用者 2026-12-01 定案·同網域 localStorage 5,046K 字元其中 tracker_v5 佔 4,505K、害工作台 Firestore SDK 爆 INTERNAL ASSERTION FAILED）：內容不變（仍是整個 S 的 JSON）只換存放地方，DB g95_snap／store kv／key tracker_v5；①寫入點（防抖 _skSnapWrite、manualSave、save 的 visibilitychange、applyRemote 尾、開機雲端載入成功）全走 _skSnapSave（非同步、失敗退回 localStorage）②讀取 _skSnapRead：IndexedDB 為主、沒有才讀 localStorage 舊值並搬進 IndexedDB，寫成功即 removeItem 舊鍵 ③init 改非同步讀快照，雲端 S 已就位（_skCloudS）或 defects 已接上（_dfActive）或 S 已被換過＝丟棄不套 ④load 備援路徑改 await 讀 ⑤重抓與登出 _skSnapClear 兩邊一起清、等清完才重載、清完本分頁不再寫快照 ⑥IndexedDB 開不了＝本分頁退回 localStorage 舊行為 ⑦煙測 smoke_g95_idbsnap
 window._CODE_VERSION = CODE_VERSION;  // V0701-43：曝露給 classic script 用（module 作用域隔離）
 window._PREVIEW = /preview\.html$/i.test(location.pathname||'');  // 檔名為 preview.html＝預覽模式：不寫版本號、不影響正式版
 
@@ -1835,7 +1835,7 @@ if(window._LOGIN_GATE){
 <div id="mnav" class="no-print"></div><!-- V0717-07 手機底部五格導覽（renderTabBar→_mnavSync 渲染） -->
 <div class="shell">
   <div class="page-hdr"><span id="app-title" class="mob-hdr-hide">工程缺失追蹤系統</span><button class="hdr-icon-btn no-print mob-hdr-hide" onclick="renameApp()" title="改系統名稱"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button> <span class="mob-hdr-hide">多人協作 · 即時同步</span>
-    <span class="hdr-seg"><span style="font-weight:600" id="hdr-ver">V1201-01</span><span id="sync-indicator" style="cursor:pointer" onclick="manualSave()" title="點擊立即儲存"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>連線中…</span><span id="user-count" style="display:none" title="目前開啟此系統的使用人數"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="7" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>1 人</span><span id="df-cnt" title="此裝置目前載入的缺失筆數（未完成＋已完成）。兩台數字不同＝資料未同步，請點「重抓」" style="font-size:12px;opacity:.9"></span><span onclick="g95ForceResync()" style="cursor:pointer" title="強制重抓雲端資料：清掉這台的離線快取後重新整理。畫面和別人對不上、怎麼重整都不一致時用（不會刪雲端、不會登出）"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>重抓</span></span><!-- V0717-08：狀態合併一框（使用者：不要很多按鈕、合併成大框再分割） -->
+    <span class="hdr-seg"><span style="font-weight:600" id="hdr-ver">V1203-02</span><span id="sync-indicator" style="cursor:pointer" onclick="manualSave()" title="點擊立即儲存"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>連線中…</span><span id="user-count" style="display:none" title="目前開啟此系統的使用人數"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="7" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>1 人</span><span id="df-cnt" title="此裝置目前載入的缺失筆數（未完成＋已完成）。兩台數字不同＝資料未同步，請點「重抓」" style="font-size:12px;opacity:.9"></span><span onclick="g95ForceResync()" style="cursor:pointer" title="強制重抓雲端資料：清掉這台的離線快取後重新整理。畫面和別人對不上、怎麼重整都不一致時用（不會刪雲端、不會登出）"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>重抓</span></span><!-- V0717-08：狀態合併一框（使用者：不要很多按鈕、合併成大框再分割） -->
     <span class="hdr-seg no-print" style="margin-left:auto">
       <button class="m-hide" onclick="window.open('intro.html','_blank')" title="開啟系統介紹說明（新分頁）"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg> 介紹</button><button class="m-hide" onclick="window.open('manual/','_blank')" title="開啟使用說明書（新分頁）：操作步驟、狀況排除、可搜尋可發問"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-2.5"/></svg> 說明</button><button class="m-hide" onclick="g95FullBackup()" title="匯出完整備份 JSON（含缺失／交屋／設定／使照進度，建議每週一次、結案必做）"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> 匯出備份</button><button class="m-hide" onclick="document.getElementById('g95RestoreInp').click()" title="用完整備份 JSON 覆蓋雲端目前全部資料（重大操作，需 MONGA＋二次確認）"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg> 還原備份</button><input type="file" id="g95RestoreInp" accept=".json,application/json" style="display:none" onchange="g95FullRestore(this.files[0]);this.value=''"><button id="logout-btn" onclick="_doLogout()" style="display:none">登出</button><button class="m-only mob-hdr-hide" id="tab-menu-btn" onclick="g95TabMenu()"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="3" y="3" width="18" height="18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg> 看板</button><button id="tab-cancel-btn" onclick="cancelTabEditMode()" style="display:none">✕ 取消</button><button id="tab-edit-btn" class="mob-hdr-hide" onclick="toggleTabEditMode()"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="4" y="11" width="16" height="10"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> 編輯排序</button><button id="theme-toggle" class="m-hide" onclick="toggleTheme()"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg> 深色</button>
     </span>
@@ -12805,6 +12805,97 @@ function _bdStageText(){
   return t;
 }
 function _bdStageShot(){if(_bdLdBlock())return;try{_capEl(document.getElementById('bd-stage'),'驗屋階段摘要_'+todayISO()+'.png');}catch(e){}}
+/* ══ V1203-01 交屋進度卡（#bd-hc·示意圖 06_預覽圖/G95交屋進度卡_報告看板示意圖_v2_20261203 定案·只有一個版本，內部與業主看同一張）══
+   🔴 零新判定：九格全部讀 _bdData() 的 D.m／D.st，render 內不重算 _riStat
+      1 已交屋＝D.m.done　2 未約初驗＝D.m.ins0　3 0缺失未約複驗＝D.m.re0＋D.m.re2 裡 _bdReNextBooked 為假的
+      4 0缺失已約複驗＝D.m.re1＋D.m.re2 裡 _bdReNextBooked 為真的（已約未約＝驗屋階段摘要同一把尺）
+      5 可交屋＝D.m.del　6＝2+3+4+5　7 初驗後修繕中＝D.m.rep　8 複驗後修繕中＝D.m.rer　9＝7+8
+      棟別＝_bdBrk（位置：A棟／B棟／店鋪）；% 的分母＝全案戶數 D.keys.length
+   🔴 未完成缺失明細＝7、8 兩格那些戶的 pendRows 扣掉勾了不影響交屋（hoFree）的；預計完成＝有填預計完成日（planDone）裡最晚的一天，不排除任何日期；
+      已逾期＝預計完成日早於今天；廠商別顯示名＝_bdHcVName（只去掉前面代號與「(業)」，不猜工項）。
+   🔴 階段 none 但已排初驗日（hu.planDate）的戶不屬於九格任何一格 ⇒ H.rest>0 時卡片下方主動寫出幾戶（不可默默少掉）。 */
+function _bdHcVName(v){ var s=String(v||'').trim(); if(!s)return '未填廠商'; var t=s.replace(/^[A-Za-z]?\d+[A-Za-z]?(?:-[0-9A-Za-z]+)?\s*/,'').replace(/^[(（]業[)）]\s*/,''); return t||s; }
+function _bdHcPct(n,t){ return t?((Math.round(n/t*1000)/10).toFixed(1)+'%'):'—'; }
+function _bdHcDate(p,today){ var y=String(p).slice(0,4), md=String(p).slice(5,7)+'/'+String(p).slice(8,10); return (y===String(today).slice(0,4))?md:(y+'/'+md); }
+function _bdHcData(D){
+  var m=D.m||{}, t=todayISO(), all=(D.keys||[]).length;
+  var re2=(m.re2||[]), nxA=re2.filter(function(k){return _bdReNextBooked(k,D);}), nxB=re2.filter(function(k){return !_bdReNextBooked(k,D);});
+  var c={ done:(m.done||[]).slice(), ins0:(m.ins0||[]).slice(), re0:(m.re0||[]).concat(nxB), re1:(m.re1||[]).concat(nxA), del:(m.del||[]).slice(), rep:(m.rep||[]).slice(), rer:(m.rer||[]).slice() };
+  c.own=c.ins0.concat(c.re0,c.re1,c.del); c.con=c.rep.concat(c.rer);
+  var rest=all-c.done.length-c.own.length-c.con.length;
+  var vm={}, vl=[], n=0, noDate=0, over=0, last='';
+  c.con.forEach(function(k){ var s=(D.st||{})[k]||{}; (s.pendRows||[]).forEach(function(r){
+    if(!r||r.hoFree)return; n++;
+    var v=String(r.vendor||'').trim(), g=vm['v:'+v]; if(!g){ g=vm['v:'+v]={v:v,name:_bdHcVName(v),n:0}; vl.push(g); } g.n++;
+    var p=String(r.planDone||'').slice(0,10);
+    if(!p)noDate++; else{ if(p>last)last=p; if(p<t)over++; }
+  }); });
+  vl.sort(function(a,b){ return (b.n-a.n)||String(a.name).localeCompare(String(b.name)); });
+  var top=vl.slice(0,5), oth=vl.slice(5), othN=0; oth.forEach(function(g){ othN+=g.n; });
+  return {all:all,c:c,rest:rest,n:n,top:top,othN:othN,noDate:noDate,over:over,last:last,today:t};
+}
+function _bdHcCard(no,nameHTML,keys,all,o){
+  o=o||{};
+  var b=_bdBrk(keys), n=keys.length,
+      fg=o.key?'#712B13':'#1f1f1d', fg2=o.key?'#712B13':'#5f5e5a',
+      box='background:'+(o.key?'#FAECE7':'#fff')+';border:'+(o.key?'3px solid #D85A30':(o.sum?('2px solid '+o.sum):'1px solid #C9C6BC'))+';border-radius:0;box-sizing:border-box;min-width:0;padding:12px 12px 10px;'+(o.css||''),
+      ln=function(l,v){ return '<div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-top:1px solid #DDDBD3;font-size:15px;color:'+fg2+'"><span style="white-space:nowrap">'+l+'</span><b class="bdhc-b" style="font-size:19px;font-weight:800;color:'+fg+'">'+v+'</b></div>'; };
+  return '<div class="bdhc-cd" data-hc="'+no+'" style="'+box+'">'
+    +'<div><span class="bdhc-no" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#1B417D;color:#fff;font-size:15px;font-weight:800;line-height:1">'+no+'</span></div>'
+    +'<div style="font-size:17px;font-weight:800;color:'+fg+';line-height:1.4;min-height:48px;margin-top:6px;white-space:nowrap">'+nameHTML+'</div>'
+    +'<div style="border-top:1px solid '+(o.key?'#D85A30':'#8F8C84')+';margin-top:8px;padding-top:10px;white-space:nowrap;line-height:1.1"><b class="bdhc-n" style="font-size:'+(o.big?'44':'34')+'px;font-weight:800;color:'+fg+'">'+n+'</b><span style="font-size:15px;color:'+fg2+';margin-left:3px">戶</span></div>'
+    +'<div class="bdhc-pc" style="font-size:19px;font-weight:800;color:'+(o.pc||'#5f5e5a')+';margin:4px 0 8px;white-space:nowrap">'+_bdHcPct(n,all)+'</div>'
+    +ln('A棟',b.A)+ln('B棟',b.B)+ln('店鋪',b.S)
+    +'</div>';
+}
+function _bdHcHTML(D,ld){
+  var H=_bdHcData(D), c=H.c, all=H.all,
+      grp=function(bg,bd){ return 'background:'+bg+';border:1px solid '+bd+';border-radius:0;box-sizing:border-box;padding:12px 10px 10px;min-width:0;'; },
+      gh=function(fg,l,r){ return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:18px;font-weight:800;color:'+fg+';margin:0 2px 10px;white-space:nowrap"><span>'+l+'</span>'+(r?('<span style="font-size:14px;font-weight:400">'+r+'</span>'):'')+'</div>'; },
+      row='display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;',
+      kv=function(l,v,id){ return '<div style="font-size:15px;color:#5f5e5a;white-space:nowrap">'+l+'<b id="'+id+'" style="display:block;font-size:'+(String(v).length>7?'17':'22')+'px;font-weight:800;color:#1f1f1d;line-height:1.25">'+v+'</b></div>'; },
+      vln=function(l,v){ return '<div class="bdhc-v" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px solid #DDDBD3;font-size:15px;color:#5f5e5a"><span style="white-space:nowrap">'+l+'</span><b style="font-size:17px;font-weight:800;color:#1f1f1d;white-space:nowrap">'+v+'</b></div>'; };
+  var det='<div class="bdhc-cd" id="bd-hc-det" style="grid-column:3 / span 2;background:#fff;border:1px solid #C9C6BC;border-radius:0;box-sizing:border-box;min-width:0;padding:12px 12px 10px;display:flex;flex-direction:column">'
+    +'<div style="font-size:17px;font-weight:800;color:#1f1f1d;white-space:nowrap">未完成缺失　<span id="bd-hc-n">'+H.n+'</span> 筆</div>'
+    +'<div style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 1px 100px;gap:0 12px;margin-top:8px;padding-top:8px;border-top:1px solid #8F8C84">'
+      +'<div id="bd-hc-vl">'+H.top.map(function(g){ return vln(esc(g.name),g.n); }).join('')+(H.othN?vln('其他',H.othN):'')+(H.n?'':'<div style="font-size:15px;color:#5f5e5a;padding:5px 0">目前沒有未完成缺失</div>')+'</div>'
+      +'<div style="background:#8F8C84"></div>'
+      +'<div style="text-align:right;display:flex;flex-direction:column;justify-content:space-between;gap:6px">'
+        +kv('預計完成',H.last?_bdHcDate(H.last,H.today):'—','bd-hc-last')+kv('未填日期',H.noDate+' 筆','bd-hc-nod')+kv('已逾期',H.over+' 筆','bd-hc-over')
+      +'</div></div></div>';
+  return '<div id="bd-hc" style="background:var(--bg);padding:10px 12px 12px;border:1px solid var(--pborder)'+(ld?';filter:grayscale(1);opacity:.55':'')+'">'
+    +'<div style="background:#5B9BD5;color:#fff;font-size:15px;font-weight:800;padding:8px 12px;margin:-10px -12px 11px">KIMZO 交屋進度卡　'+esc(_bdStamp())+'</div>'
+    +'<div class="bdwrap" style="overflow-x:auto"><div id="bd-hc-grid" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,5fr);gap:10px;min-width:900px">'
+      +'<div style="'+grp('#EAF3DE','#639922')+'grid-row:1 / span 2;display:flex;flex-direction:column">'+gh('#27500A','已完成','')
+        +_bdHcCard(1,'已交屋',c.done,all,{big:1,pc:'#3B6D11',css:'flex:1;display:flex;flex-direction:column;justify-content:center;'})+'</div>'
+      +'<div style="'+grp('#FAEEDA','#BA7517')+'">'+gh('#633806','業主端　'+c.own.length+' 戶　'+_bdHcPct(c.own.length,all),'全案 '+all+' 戶')
+        +'<div style="'+row+'">'+_bdHcCard(2,'未約初驗',c.ins0,all,{pc:'#BA7517'})+_bdHcCard(3,'0 缺失<br>未約複驗',c.re0,all,{key:1,pc:'#993C1D'})+_bdHcCard(4,'0 缺失<br>已約複驗',c.re1,all,{pc:'#BA7517'})+_bdHcCard(5,'可交屋',c.del,all,{pc:'#BA7517'})+_bdHcCard(6,'待安排<br>小計',c.own,all,{sum:'#BA7517',pc:'#BA7517'})+'</div></div>'
+      +'<div style="'+grp('#E6F1FB','#1B417D')+'">'+gh('#1B417D','金藏營造端　'+c.con.length+' 戶　'+_bdHcPct(c.con.length,all),'')
+        +'<div style="'+row+'">'+_bdHcCard(7,'初驗後<br>修繕中',c.rep,all,{pc:'#378ADD'})+_bdHcCard(8,'複驗後<br>修繕中',c.rer,all,{pc:'#378ADD'})+det+_bdHcCard(9,'修繕中<br>小計',c.con,all,{sum:'#1B417D',pc:'#378ADD'})+'</div></div>'
+    +'</div></div>'
+    +(H.rest>0?('<div id="bd-hc-rest" style="font-size:13px;color:#5f5e5a;margin-top:8px">另有 '+H.rest+' 戶已排初驗、尚未完成初驗，未列入上面各格。</div>'):'')
+    +'</div>';
+}
+// V1203-02：存圖不走 _capEl——視窗比卡片窄時卡片在 .bdwrap 裡橫捲，_capEl 只拍得到看得見的寬度（右邊被切）。
+//   改成在 html2canvas 的 onclone 裡把「複製出來的那份」撐到完整寬（至少 1080＋外框 26）、拿掉橫捲，畫面上的本尊不動＝不用還原、不用 setTimeout 猜。
+//   ⇒ 不管視窗多寬（含手機），存出來都是同一張完整的圖。選項抽成 _bdHcShotOpts 給煙測拿同一份去出圖。
+function _bdHcShotOpts(){
+  var g=document.getElementById('bd-hc-grid'), W=Math.max(g?g.scrollWidth:0,1080)+26;
+  return {scale:2,backgroundColor:'#ffffff',useCORS:true,scrollX:0,scrollY:-window.scrollY,width:W,windowWidth:Math.max(window.innerWidth,W+80),
+    onclone:function(doc){ try{ var e=doc.getElementById('bd-hc'); if(!e)return; e.style.boxSizing='border-box'; e.style.width=W+'px'; e.style.maxWidth='none';
+      var w=e.querySelector('.bdwrap'); if(w)w.style.overflow='visible'; var gg=doc.getElementById('bd-hc-grid'); if(gg)gg.style.minWidth=(W-26)+'px'; }catch(_e){} }};
+}
+function _bdHcShot(){
+  if(_bdLdBlock())return;
+  var el=document.getElementById('bd-hc'); if(!el){try{toast('找不到截圖內容','⚠️');}catch(e){}return;}
+  try{toast('產生截圖中…','📷');}catch(e){}
+  _loadH2C(function(){
+    html2canvas(el,_bdHcShotOpts()).then(function(cv){
+      var url;try{url=cv.toDataURL('image/png');}catch(e){try{toast('截圖失敗','⚠️');}catch(_){}return;}
+      _capShowImage(url,'交屋進度卡_'+todayISO()+'.png');
+    }).catch(function(e){try{toast('截圖失敗','⚠️');}catch(_){}});
+  });
+}
 // ── 主 render（單一響應式·無手機分流）──
 /* ══ V0922-04（待辦 0b）：報告看板「下載 Excel」——一顆鈕、5 張工作表 ══
    🔴 算資料與寫檔分兩支：_bdXlsxData() 只回純資料（煙測驗這支，不用真的下載）；
@@ -12937,6 +13028,11 @@ function renderBoard(){
       +((window._dfStale||(window._fbReady&&window._dfActive!==true&&!window._dfPartial))?'　<span onclick="try{g95ForceResync()}catch(e){}" style="font-size:12px;font-weight:700;color:#B3261E;border:1px solid #E39B9B;background:#fff;padding:3px 12px;cursor:pointer">重抓</span>':'')
       +'</div>';
   }
+  // V1203-01 交屋進度卡（放最上面·整塊＝「存圖」拍的東西·載入中一起灰化）
+  h+=_bdHcHTML(D,ld)
+    +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 14px">'
+    +'<button class="btn btn-p no-print" id="bd-hc-btn"'+(ld?' disabled title="資料載入中，先不出圖"':'')+' onclick="_bdHcShot()">存圖</button>'
+    +'<span style="font-size:11px;color:var(--text3)">圖上會印日期時間。</span></div>';
   // ⓪ V0915-01 驗屋階段摘要（整塊＝「截圖」拍的東西·載入中一起灰化）
   h+=_bdStageHTML(D,ld)
     +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 4px">'
@@ -29784,4 +29880,4 @@ try{
 </body>
 </html>
 
-<!-- v1201-01 index -->
+<!-- v1203-02 index -->
