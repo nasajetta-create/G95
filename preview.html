@@ -703,7 +703,7 @@ const FIREBASE_CONFIG = {
   appId:             "1:518379622669:web:1deb196d0c5d57872e6044"
 };
 const DB_DOC = 'projects/main';
-const CODE_VERSION = 441;  // V1204-05 每天寄圖給業主：背景存圖（定案 31、33·示意圖《G95_每天寄圖_G95改版示意圖_v1_1151204》）：①編輯者電腦版開著 G95、資料載完存一次，之後卡上數字有變才存，兩次至少隔 10 分鐘 ②畫面外另畫一張進度卡出圖，寫 projects/main/meta/ownerDailyImg（只留最新一張）與 ownerDailyImgStat（狀態） ③報告看板存圖鈕旁加「寄給業主的圖：月/日 時:分 已存」與重存鈕 ④超過 70 萬字改壓縮圖 ⑤Apps Script 每天 8:00 取圖寄出｜V1204-04 無法聯繫客戶持續追蹤（使用者 2026-12-04 13:02 定案「無法聯繫要持續追蹤。不是排除」·示意圖《G95_無法聯繫持續追蹤_示意圖1～3》）：①_onlUnreach 關鍵字與 Apps Script NOTE_UNREACH 同一組（無法聯繫、無法聯絡、無法連絡、聯絡不上、連絡不上、聯繫不上）②清單業主通知欄：備註屬於無法聯繫客戶的戶不管有沒有勾都顯示「無法聯繫客戶 N 天」，超過 7 天紅字 ③追業主＝未約且（未通知或無法聯繫客戶）且進名單超過 7 天，方塊加一行「其中 N 戶無法聯繫客戶」，清單加一欄標出 ④Apps Script 提醒信與統計最後一列改同一把尺｜V1204-03 業主通知名單排序（使用者 2026-12-04 10:0x 定案·示意圖「同一人排在一起」）：_onlBuild 改成 類別 → 同一姓名連在一起（各組照該人第一戶的棟、樓層 _bdBlSortCmp）→ 組內棟、樓層，沒填姓名的排該類別最後；試算表姓名後「（共 N 戶）」由 Apps Script 依名單兩頁合計加上（只顯示）
+const CODE_VERSION = 442;  // V1204-06 交屋進度卡第 1 格「已交屋」改版（使用者 2026-12-04 22:00 定案·示意圖在對話內確認）：①大字戶數下面改三列「已交屋 %」「可交屋 戶數 %」「已交＋可交 戶數 %」，合計列上面一條分隔線、% 字放大（可交屋＝第 5 格同一份 c.del，合計 % 用戶數相加再算、不是兩個 % 相加）②棟別改三欄「已交、剩餘、總數」加欄名（總數＝_bdBrk 全案戶，剩餘＝總數減已交），下面分隔線加「總計 N 戶」③第 1 格那一欄加寬（1fr 改 1.5fr）放得下三欄，整張最小寬 900 改 980＝右邊八格窄螢幕時寬度不變 ④其他 8 格不變；每天寄給業主的圖走同一支 _bdHcHTML 一起變｜V1204-05 每天寄圖給業主：背景存圖（定案 31、33·示意圖《G95_每天寄圖_G95改版示意圖_v1_1151204》）：①編輯者電腦版開著 G95、資料載完存一次，之後卡上數字有變才存，兩次至少隔 10 分鐘 ②畫面外另畫一張進度卡出圖，寫 projects/main/meta/ownerDailyImg（只留最新一張）與 ownerDailyImgStat（狀態） ③報告看板存圖鈕旁加「寄給業主的圖：月/日 時:分 已存」與重存鈕 ④超過 70 萬字改壓縮圖 ⑤Apps Script 每天 8:00 取圖寄出｜V1204-04 無法聯繫客戶持續追蹤（使用者 2026-12-04 13:02 定案「無法聯繫要持續追蹤。不是排除」·示意圖《G95_無法聯繫持續追蹤_示意圖1～3》）：①_onlUnreach 關鍵字與 Apps Script NOTE_UNREACH 同一組（無法聯繫、無法聯絡、無法連絡、聯絡不上、連絡不上、聯繫不上）②清單業主通知欄：備註屬於無法聯繫客戶的戶不管有沒有勾都顯示「無法聯繫客戶 N 天」，超過 7 天紅字 ③追業主＝未約且（未通知或無法聯繫客戶）且進名單超過 7 天，方塊加一行「其中 N 戶無法聯繫客戶」，清單加一欄標出 ④Apps Script 提醒信與統計最後一列改同一把尺
 window._CODE_VERSION = CODE_VERSION;  // V0701-43：曝露給 classic script 用（module 作用域隔離）
 window._PREVIEW = /preview\.html$/i.test(location.pathname||'');  // 檔名為 preview.html＝預覽模式：不寫版本號、不影響正式版
 
@@ -1860,7 +1860,7 @@ if(window._LOGIN_GATE){
 <div id="mnav" class="no-print"></div><!-- V0717-07 手機底部五格導覽（renderTabBar→_mnavSync 渲染） -->
 <div class="shell">
   <div class="page-hdr"><span id="app-title" class="mob-hdr-hide">工程缺失追蹤系統</span><button class="hdr-icon-btn no-print mob-hdr-hide" onclick="renameApp()" title="改系統名稱"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button> <span class="mob-hdr-hide">多人協作 · 即時同步</span>
-    <span class="hdr-seg"><span style="font-weight:600" id="hdr-ver">V1204-05</span><span id="sync-indicator" style="cursor:pointer" onclick="manualSave()" title="點擊立即儲存"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>連線中…</span><span id="user-count" style="display:none" title="目前開啟此系統的使用人數"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="7" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>1 人</span><span id="df-cnt" title="此裝置目前載入的缺失筆數（未完成＋已完成）。兩台數字不同＝資料未同步，請點「重抓」" style="font-size:12px;opacity:.9"></span><span onclick="g95ForceResync()" style="cursor:pointer" title="強制重抓雲端資料：清掉這台的離線快取後重新整理。畫面和別人對不上、怎麼重整都不一致時用（不會刪雲端、不會登出）"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>重抓</span></span><!-- V0717-08：狀態合併一框（使用者：不要很多按鈕、合併成大框再分割） -->
+    <span class="hdr-seg"><span style="font-weight:600" id="hdr-ver">V1204-06</span><span id="sync-indicator" style="cursor:pointer" onclick="manualSave()" title="點擊立即儲存"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>連線中…</span><span id="user-count" style="display:none" title="目前開啟此系統的使用人數"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="7" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>1 人</span><span id="df-cnt" title="此裝置目前載入的缺失筆數（未完成＋已完成）。兩台數字不同＝資料未同步，請點「重抓」" style="font-size:12px;opacity:.9"></span><span onclick="g95ForceResync()" style="cursor:pointer" title="強制重抓雲端資料：清掉這台的離線快取後重新整理。畫面和別人對不上、怎麼重整都不一致時用（不會刪雲端、不會登出）"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>重抓</span></span><!-- V0717-08：狀態合併一框（使用者：不要很多按鈕、合併成大框再分割） -->
     <span class="hdr-seg no-print" style="margin-left:auto">
       <button class="m-hide" onclick="window.open('intro.html','_blank')" title="開啟系統介紹說明（新分頁）"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg> 介紹</button><button class="m-hide" onclick="window.open('manual/','_blank')" title="開啟使用說明書（新分頁）：操作步驟、狀況排除、可搜尋可發問"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-2.5"/></svg> 說明</button><button class="m-hide" onclick="g95FullBackup()" title="匯出完整備份 JSON（含缺失／交屋／設定／使照進度，建議每週一次、結案必做）"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> 匯出備份</button><button class="m-hide" onclick="document.getElementById('g95RestoreInp').click()" title="用完整備份 JSON 覆蓋雲端目前全部資料（重大操作，需 MONGA＋二次確認）"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg> 還原備份</button><input type="file" id="g95RestoreInp" accept=".json,application/json" style="display:none" onchange="g95FullRestore(this.files[0]);this.value=''"><button id="logout-btn" onclick="_doLogout()" style="display:none">登出</button><button class="m-only mob-hdr-hide" id="tab-menu-btn" onclick="g95TabMenu()"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="3" y="3" width="18" height="18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg> 看板</button><button id="tab-cancel-btn" onclick="cancelTabEditMode()" style="display:none">✕ 取消</button><button id="tab-edit-btn" class="mob-hdr-hide" onclick="toggleTabEditMode()"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="4" y="11" width="16" height="10"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> 編輯排序</button><button id="theme-toggle" class="m-hide" onclick="toggleTheme()"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg> 深色</button>
     </span>
@@ -12876,6 +12876,29 @@ function _bdHcData(D){
   var top=vl.slice(0,5), oth=vl.slice(5), othN=0; oth.forEach(function(g){ othN+=g.n; });
   return {all:all,c:c,rest:rest,n:n,top:top,othN:othN,noDate:noDate,over:over,last:last,today:t};
 }
+/* V1204-06：第 1 格「已交屋」專用內容（使用者 2026-12-04 定案）。上段＝已交屋 %／可交屋 戶數 %／分隔線／已交＋可交 戶數 %；
+   下段＝棟別三欄 已交、剩餘、總數（.bdhc-b 仍是「已交」那三個數字＝煙測與其他格同一把尺）／分隔線／總計。
+   可交屋戶＝第 5 格同一份 c.del；合計 % 用戶數相加再除全案（不拿兩個 % 相加）；總數＝_bdBrk(全案戶)。 */
+function _bdHcC1HTML(n,all,b,o){
+  var d=(o.c1.del||[]).length, T=_bdBrk(o.c1.keys||[]), fg='#1f1f1d', fg2='#5f5e5a', pc=o.pc||'#5f5e5a',
+      cl='padding:4px 0;font-size:15px;color:'+fg2+';text-align:left;', cr='padding:4px 0 4px 8px;text-align:right;',
+      hu=function(v,id){ return '<span style="'+cr+'font-size:15px;color:'+fg2+'"><b id="'+id+'" style="font-weight:800;color:'+fg+'">'+v+'</b> 戶</span>'; },
+      th=function(t){ return '<span style="padding:0 0 3px 12px;font-size:12px;color:'+fg2+'">'+t+'</span>'; },
+      tr=function(l,a,t,k){ var bt='border-top:1px solid #DDDBD3;', nb='padding:6px 0 6px 12px;font-size:17px;font-weight:800;color:'+fg+';'+bt;
+        return '<span style="padding:6px 0;font-size:15px;color:'+fg2+';text-align:left;'+bt+'">'+l+'</span><b class="bdhc-b" style="'+nb+'">'+a+'</b><b id="bd-hc-c1r'+k+'" style="'+nb+'">'+(t-a)+'</b><b id="bd-hc-c1t'+k+'" style="'+nb+'">'+t+'</b>'; };
+  return '<div id="bd-hc-c1p" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:baseline;margin-top:6px;white-space:nowrap">'
+      +'<span style="'+cl+'">已交屋</span><span></span><b class="bdhc-pc" style="'+cr+'font-size:17px;font-weight:800;color:'+pc+'">'+_bdHcPct(n,all)+'</b>'
+      +'<span style="'+cl+'">可交屋</span>'+hu(d,'bd-hc-c1dn')+'<b id="bd-hc-c1dp" style="'+cr+'font-size:17px;font-weight:800;color:'+pc+'">'+_bdHcPct(d,all)+'</b>'
+      +'<div style="grid-column:1 / -1;border-top:1px solid #8F8C84;margin:4px 0"></div>'
+      +'<b style="'+cl+'font-weight:800;color:'+fg+'">已交＋可交</b>'+hu(n+d,'bd-hc-c1sn')+'<b id="bd-hc-c1sp" style="'+cr+'font-size:21px;font-weight:800;color:'+pc+'">'+_bdHcPct(n+d,all)+'</b>'
+    +'</div>'
+    +'<div id="bd-hc-c1t" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;margin-top:14px;white-space:nowrap;text-align:right;line-height:24px">'
+      +'<span></span>'+th('已交')+th('剩餘')+th('總數')
+      +tr('A棟',b.A,T.A,'A')+tr('B棟',b.B,T.B,'B')+tr('店鋪',b.S,T.S,'S')
+      +'<div style="grid-column:1 / -1;border-top:1px solid #8F8C84"></div>'
+      +'<span style="padding:6px 0;font-size:15px;color:'+fg2+';text-align:left">總計</span><span style="grid-column:2 / -1;padding:6px 0;font-size:15px;color:'+fg2+'"><b id="bd-hc-c1all" style="font-size:17px;font-weight:800;color:'+fg+'">'+all+'</b> 戶</span>'
+    +'</div>';
+}
 function _bdHcCard(no,nameHTML,keys,all,o){
   o=o||{};
   var b=_bdBrk(keys), n=keys.length,
@@ -12887,8 +12910,8 @@ function _bdHcCard(no,nameHTML,keys,all,o){
     +'<div><span class="bdhc-no" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#1B417D;color:#fff;font-size:15px;font-weight:800;line-height:1">'+no+'</span></div>'
     +'<div style="font-size:17px;font-weight:800;color:'+fg+';line-height:1.4;min-height:48px;margin-top:6px;white-space:nowrap">'+nameHTML+'</div>'
     +'<div style="border-top:1px solid '+(o.key?'#D85A30':'#8F8C84')+';margin-top:8px;padding-top:10px;white-space:nowrap;line-height:1.1"><b class="bdhc-n" style="font-size:'+(o.big?'44':'34')+'px;font-weight:800;color:'+fg+'">'+n+'</b><span style="font-size:15px;color:'+fg2+';margin-left:3px">戶</span></div>'
-    +'<div class="bdhc-pc" style="font-size:19px;font-weight:800;color:'+(o.pc||'#5f5e5a')+';margin:4px 0 8px;white-space:nowrap">'+_bdHcPct(n,all)+'</div>'
-    +ln('A棟',b.A)+ln('B棟',b.B)+ln('店鋪',b.S)
+    +(o.c1?_bdHcC1HTML(n,all,b,o):('<div class="bdhc-pc" style="font-size:19px;font-weight:800;color:'+(o.pc||'#5f5e5a')+';margin:4px 0 8px;white-space:nowrap">'+_bdHcPct(n,all)+'</div>'
+    +ln('A棟',b.A)+ln('B棟',b.B)+ln('店鋪',b.S)))
     +(o.extra||'')
     +'</div>';
 }
@@ -12913,9 +12936,9 @@ function _bdHcHTML(D,ld,H0){
       +'</div></div></div>';
   return '<div id="bd-hc" style="background:var(--bg);padding:10px 12px 12px;border:1px solid var(--pborder)'+(ld?';filter:grayscale(1);opacity:.55':'')+'">'
     +'<div style="background:#5B9BD5;color:#fff;font-size:15px;font-weight:800;padding:8px 12px;margin:-10px -12px 11px">KIMZO 交屋進度卡　'+esc(_bdStamp())+'</div>'
-    +'<div class="bdwrap" style="overflow-x:auto"><div id="bd-hc-grid" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,5fr);gap:10px;min-width:900px">'
+    +'<div class="bdwrap" style="overflow-x:auto"><div id="bd-hc-grid" style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,5fr);gap:10px;min-width:980px">'
       +'<div style="'+grp('#EAF3DE','#639922')+'grid-row:1 / span 2;display:flex;flex-direction:column">'+gh('#27500A','已完成','')
-        +_bdHcCard(1,'已交屋',c.done,all,{big:1,pc:'#3B6D11',css:'flex:1;display:flex;flex-direction:column;justify-content:center;'})+'</div>'
+        +_bdHcCard(1,'已交屋',c.done,all,{big:1,pc:'#3B6D11',c1:{del:c.del,keys:D.keys},css:'flex:1;display:flex;flex-direction:column;justify-content:center;'})+'</div>'
       +'<div style="'+grp('#FAEEDA','#BA7517')+'">'+gh('#633806','業主端　'+c.own.length+' 戶　'+_bdHcPct(c.own.length,all),'全案 '+all+' 戶')
         +'<div style="'+row+'">'+_bdHcCard(2,'未約初驗',c.ins0,all,{pc:'#BA7517'})+_bdHcCard(3,'0 缺失<br>未約複驗',c.re0,all,{key:1,pc:'#993C1D'})+_bdHcCard(4,'0 缺失<br>已約複驗',c.re1,all,{pc:'#BA7517'})+_bdHcCard(5,'可交屋',c.del,all,{pc:'#BA7517',extra:ho})+_bdHcCard(6,'待安排<br>小計',c.own,all,{sum:'#BA7517',pc:'#BA7517'})+'</div></div>'
       +'<div style="'+grp('#E6F1FB','#1B417D')+'">'+gh('#1B417D','金藏營造端　'+c.con.length+' 戶　'+_bdHcPct(c.con.length,all),'')
@@ -30160,4 +30183,4 @@ try{
 </body>
 </html>
 
-<!-- v1204-05 preview -->
+<!-- v1204-06 preview -->
