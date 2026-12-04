@@ -676,7 +676,7 @@ td textarea{resize:vertical;min-height:32px;line-height:1.5}
 /* V0819-04 🕒 建置時間（Asia/Taipei）。改版號時一起改，全檔只有這一行寫日期。
    放 classic 不放 module：module 一旦載入失敗（離線／CDN 被擋）整段不執行，就讀不到了。
    🩸0819 兩次把「GitHub Pages 部署延遲」誤判成使用者推錯版本 ⇒ 線上到底是哪一份，要一眼看得到。 */
-window._BUILD_STAMP = '2026-12-04 01:33 +08';
+window._BUILD_STAMP = '2026-12-04 14:27 +08';
 document.addEventListener('DOMContentLoaded',function(){ try{
   var h=document.getElementById('hdr-ver');
   if(h) h.title='建置 '+window._BUILD_STAMP+'（Asia/Taipei）';
@@ -703,7 +703,7 @@ const FIREBASE_CONFIG = {
   appId:             "1:518379622669:web:1deb196d0c5d57872e6044"
 };
 const DB_DOC = 'projects/main';
-const CODE_VERSION = 440;  // V1204-04 無法聯繫客戶持續追蹤（使用者 2026-12-04 13:02 定案「無法聯繫要持續追蹤。不是排除」·示意圖《G95_無法聯繫持續追蹤_示意圖1～3》）：①_onlUnreach 關鍵字與 Apps Script NOTE_UNREACH 同一組（無法聯繫、無法聯絡、無法連絡、聯絡不上、連絡不上、聯繫不上）②清單業主通知欄：備註屬於無法聯繫客戶的戶不管有沒有勾都顯示「無法聯繫客戶 N 天」，超過 7 天紅字 ③追業主＝未約且（未通知或無法聯繫客戶）且進名單超過 7 天，方塊加一行「其中 N 戶無法聯繫客戶」，清單加一欄標出 ④Apps Script 提醒信與統計最後一列改同一把尺｜V1204-03 業主通知名單排序（使用者 2026-12-04 10:0x 定案·示意圖「同一人排在一起」）：_onlBuild 改成 類別 → 同一姓名連在一起（各組照該人第一戶的棟、樓層 _bdBlSortCmp）→ 組內棟、樓層，沒填姓名的排該類別最後；試算表姓名後「（共 N 戶）」由 Apps Script 依名單兩頁合計加上（只顯示）｜V1204-02 業主通知名單（規格《業主通知名單_規格討論_20261204》·先上 preview 測）：①名單由 G95 算（同一把尺 _bdData／_bdHcData），編輯者開著 G95、內容有變才寫 projects/main/meta/ownerNotifyList（_onlTick 每 60 秒·不走 save()）②讀 Apps Script 寫的 meta/ownerNotify（單一寫入者），交屋進度卡清單加業主通知欄、卡片下方加追業主統計（未約未通知超過 7 天）③更新紀錄頁合併顯示業主改勾選的改前改後（_clogLog·只顯示不寫回）④兩份單文件監聽，教學版不掛、不寫
+const CODE_VERSION = 441;  // V1204-05 每天寄圖給業主：背景存圖（定案 31、33·示意圖《G95_每天寄圖_G95改版示意圖_v1_1151204》）：①編輯者電腦版開著 G95、資料載完存一次，之後卡上數字有變才存，兩次至少隔 10 分鐘 ②畫面外另畫一張進度卡出圖，寫 projects/main/meta/ownerDailyImg（只留最新一張）與 ownerDailyImgStat（狀態） ③報告看板存圖鈕旁加「寄給業主的圖：月/日 時:分 已存」與重存鈕 ④超過 70 萬字改壓縮圖 ⑤Apps Script 每天 8:00 取圖寄出｜V1204-04 無法聯繫客戶持續追蹤（使用者 2026-12-04 13:02 定案「無法聯繫要持續追蹤。不是排除」·示意圖《G95_無法聯繫持續追蹤_示意圖1～3》）：①_onlUnreach 關鍵字與 Apps Script NOTE_UNREACH 同一組（無法聯繫、無法聯絡、無法連絡、聯絡不上、連絡不上、聯繫不上）②清單業主通知欄：備註屬於無法聯繫客戶的戶不管有沒有勾都顯示「無法聯繫客戶 N 天」，超過 7 天紅字 ③追業主＝未約且（未通知或無法聯繫客戶）且進名單超過 7 天，方塊加一行「其中 N 戶無法聯繫客戶」，清單加一欄標出 ④Apps Script 提醒信與統計最後一列改同一把尺｜V1204-03 業主通知名單排序（使用者 2026-12-04 10:0x 定案·示意圖「同一人排在一起」）：_onlBuild 改成 類別 → 同一姓名連在一起（各組照該人第一戶的棟、樓層 _bdBlSortCmp）→ 組內棟、樓層，沒填姓名的排該類別最後；試算表姓名後「（共 N 戶）」由 Apps Script 依名單兩頁合計加上（只顯示）
 window._CODE_VERSION = CODE_VERSION;  // V0701-43：曝露給 classic script 用（module 作用域隔離）
 window._PREVIEW = /preview\.html$/i.test(location.pathname||'');  // 檔名為 preview.html＝預覽模式：不寫版本號、不影響正式版
 
@@ -1677,12 +1677,20 @@ window._onlWrite = async function(o){
   try{ await setDoc(doc(db,'projects/main/meta','ownerNotifyList'), o); return true; }
   catch(e){ console.warn('[onl] 名單寫出失敗', e); return false; }
 };
+// ═══ V1204-05 每天寄圖給業主：存圖寫出口（classic 端 _dmgSave 呼叫·不走 save()）═══
+//   圖文件 projects/main/meta/ownerDailyImg（只留最新一張·整份覆蓋）＋狀態文件 ownerDailyImgStat（小·G95 只監聽這份，不監聽圖本身＝不讓每台重抓整張圖）。
+//   先寫圖、再寫狀態＝狀態寫成功代表圖一定在。規則：meta/{id} 現行已允許登入者讀、編輯者寫＝不改規則。
+window._dmgWrite = async function(img, st){
+  try{ await setDoc(doc(db,'projects/main/meta','ownerDailyImg'), img); await setDoc(doc(db,'projects/main/meta','ownerDailyImgStat'), st); return true; }
+  catch(e){ console.warn('[dmg] 存圖寫出失敗', e); return false; }
+};
 window._onlListenStarted = false;
 window._onlListen = function(){
   if(window._onlListenStarted) return; window._onlListenStarted = true;
   try{
     onSnapshot(doc(db,'projects/main/meta','ownerNotifyList'), s => { try{ window._onlOnList && window._onlOnList(s.exists()?s.data():null); }catch(e){} }, e => console.warn('[onl] 名單監聽', e));
     onSnapshot(doc(db,'projects/main/meta','ownerNotify'),     s => { try{ window._onlOnB && window._onlOnB(s.exists()?s.data():null); }catch(e){} },    e => console.warn('[onl] 回報監聽', e));
+    onSnapshot(doc(db,'projects/main/meta','ownerDailyImgStat'), s => { try{ window._dmgOnStat && window._dmgOnStat(s.exists()?s.data():null); }catch(e){} }, e => console.warn('[dmg] 存圖狀態監聽', e));   // V1204-05
   }catch(e){ console.warn('[onl] listen', e); window._onlListenStarted = false; }
 };
 
@@ -1852,7 +1860,7 @@ if(window._LOGIN_GATE){
 <div id="mnav" class="no-print"></div><!-- V0717-07 手機底部五格導覽（renderTabBar→_mnavSync 渲染） -->
 <div class="shell">
   <div class="page-hdr"><span id="app-title" class="mob-hdr-hide">工程缺失追蹤系統</span><button class="hdr-icon-btn no-print mob-hdr-hide" onclick="renameApp()" title="改系統名稱"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button> <span class="mob-hdr-hide">多人協作 · 即時同步</span>
-    <span class="hdr-seg"><span style="font-weight:600" id="hdr-ver">V1204-04</span><span id="sync-indicator" style="cursor:pointer" onclick="manualSave()" title="點擊立即儲存"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>連線中…</span><span id="user-count" style="display:none" title="目前開啟此系統的使用人數"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="7" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>1 人</span><span id="df-cnt" title="此裝置目前載入的缺失筆數（未完成＋已完成）。兩台數字不同＝資料未同步，請點「重抓」" style="font-size:12px;opacity:.9"></span><span onclick="g95ForceResync()" style="cursor:pointer" title="強制重抓雲端資料：清掉這台的離線快取後重新整理。畫面和別人對不上、怎麼重整都不一致時用（不會刪雲端、不會登出）"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>重抓</span></span><!-- V0717-08：狀態合併一框（使用者：不要很多按鈕、合併成大框再分割） -->
+    <span class="hdr-seg"><span style="font-weight:600" id="hdr-ver">V1204-05</span><span id="sync-indicator" style="cursor:pointer" onclick="manualSave()" title="點擊立即儲存"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>連線中…</span><span id="user-count" style="display:none" title="目前開啟此系統的使用人數"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="7" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>1 人</span><span id="df-cnt" title="此裝置目前載入的缺失筆數（未完成＋已完成）。兩台數字不同＝資料未同步，請點「重抓」" style="font-size:12px;opacity:.9"></span><span onclick="g95ForceResync()" style="cursor:pointer" title="強制重抓雲端資料：清掉這台的離線快取後重新整理。畫面和別人對不上、怎麼重整都不一致時用（不會刪雲端、不會登出）"><svg class="g95ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>重抓</span></span><!-- V0717-08：狀態合併一框（使用者：不要很多按鈕、合併成大框再分割） -->
     <span class="hdr-seg no-print" style="margin-left:auto">
       <button class="m-hide" onclick="window.open('intro.html','_blank')" title="開啟系統介紹說明（新分頁）"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg> 介紹</button><button class="m-hide" onclick="window.open('manual/','_blank')" title="開啟使用說明書（新分頁）：操作步驟、狀況排除、可搜尋可發問"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-2.5"/></svg> 說明</button><button class="m-hide" onclick="g95FullBackup()" title="匯出完整備份 JSON（含缺失／交屋／設定／使照進度，建議每週一次、結案必做）"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> 匯出備份</button><button class="m-hide" onclick="document.getElementById('g95RestoreInp').click()" title="用完整備份 JSON 覆蓋雲端目前全部資料（重大操作，需 MONGA＋二次確認）"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg> 還原備份</button><input type="file" id="g95RestoreInp" accept=".json,application/json" style="display:none" onchange="g95FullRestore(this.files[0]);this.value=''"><button id="logout-btn" onclick="_doLogout()" style="display:none">登出</button><button class="m-only mob-hdr-hide" id="tab-menu-btn" onclick="g95TabMenu()"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="3" y="3" width="18" height="18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg> 看板</button><button id="tab-cancel-btn" onclick="cancelTabEditMode()" style="display:none">✕ 取消</button><button id="tab-edit-btn" class="mob-hdr-hide" onclick="toggleTabEditMode()"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="4" y="11" width="16" height="10"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> 編輯排序</button><button id="theme-toggle" class="m-hide" onclick="toggleTheme()"><svg class="g95ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg> 深色</button>
     </span>
@@ -13051,6 +13059,97 @@ function _clogLog(){
   var add=ev.map(function(e){ return {ts:String(e.t||''),type:'業主通知',unit:e.u||'',detail:(e.u||'')+' '+(e.f||'')+'：'+(e.from===''||e.from==null?'（空白）':e.from)+' → '+(e.to===''||e.to==null?'（空白）':e.to),who:e.who||'業主',oldValue:(e.from==null?'':e.from),newValue:(e.to==null?'':e.to)}; });
   return log.concat(add).sort(function(a,b){ return String(b.ts||'').localeCompare(String(a.ts||'')); });
 }
+/* ═══ V1204-05 每天寄圖給業主：背景存圖（定案 31、33·示意圖《G95_每天寄圖_G95改版示意圖_v1_1151204》）═══
+   ①誰存：登入的編輯者（7 人）＋電腦版（寬度超過 700 或 ?pc=1）；手機、檢視模式、教學版、版本閘門擋下時都不存
+   ②何時存：資料載完後存一次；之後卡上數字有變才存；兩次至少隔 10 分鐘（別人剛存過也算）；失敗隔 10 分鐘再試
+   ③怎麼存：畫面外另畫一張進度卡（跟畫面上那張同一支 _bdHcHTML、同一份 _bdData／_bdHcData）用 html2canvas 出圖，不動畫面上的卡
+   ④有沒有變＝卡上文字（去掉日期時間戳）＋今天日期的雜湊；不拿圖比（圖上有時間戳，每張都不同）
+   ⑤大小：Firestore 單筆上限 1 MiB；base64 超過 70 萬字就依序改 JPEG 0.85、0.7、縮成 1 倍
+   資料生命週期：存 projects/main/meta/ownerDailyImg（圖）與 ownerDailyImgStat（狀態）／登入者可讀／重整後在／每次整份覆蓋、只留最新一張／編輯者可刪
+   🔴 新寫出口 _dmgWrite 不走 save()；教學版靠 S.__demoSeed 擋，重建 demo 時要一起封 */
+var _DMG_GAP=600000, _DMG_MAX=700000, _DMG_W=1106;
+var _dmgStat=null, _dmgGot=false, _dmgBusy=false, _dmgOnce=false, _dmgMyAt=0, _dmgErrAt=0, _dmgTryAt=0;
+function _dmgCanSave(){ return !!(window._authEmail&&!window._VIEW_ONLY&&!(typeof S!=='undefined'&&S&&S.__demoSeed)&&!window._versionBlocked&&window._dmgWrite); }
+function _dmgIsPC(){ var f=false; try{ f=_pcForced(); }catch(e){} return window.innerWidth>700||f; }
+function _dmgReady(){ try{ return window._dfActive===true&&(typeof _syncDataReady!=='function'||_syncDataReady())&&!_bdLoading(); }catch(e){ return false; } }
+function _dmgCardHTML(D,H){ var keep=_bdHcSel, h=''; _bdHcSel=0; try{ h=_bdHcHTML(D,false,H); }finally{ _bdHcSel=keep; } return h.replace(/id="bd-hc/g,'id="dmg-hc'); }   /* 不帶選取紅框；id 改名＝不跟畫面上那張撞 */
+function _dmgHash(D,H){ return _onlHash(todayISO()+_dmgCardHTML(D,H).replace(/<[^>]*>/g,'|').replace(/\d{4}-\d\d-\d\d（.）\d\d:\d\d/g,'')); }
+function _dmgPack(cv){
+  var tries=[['image/png',0],['image/jpeg',0.85],['image/jpeg',0.7]];
+  for(var i=0;i<tries.length;i++){ var u=''; try{ u=cv.toDataURL(tries[i][0],tries[i][1]||undefined); }catch(e){ return null; }
+    var b=u.slice(u.indexOf(',')+1); if(b&&b.length<=_DMG_MAX)return {b64:b,mime:tries[i][0],w:cv.width,h:cv.height}; }
+  return null;
+}
+function _dmgRender(D,H,cb){
+  var box=document.createElement('div'); box.id='dmg-off'; box.className='no-print'; box.setAttribute('aria-hidden','true');
+  box.style.cssText='position:absolute;left:-30000px;top:0;width:'+_DMG_W+'px;pointer-events:none';
+  box.innerHTML=_dmgCardHTML(D,H); document.body.appendChild(box);
+  var el=box.firstChild, fired=false;
+  var fin=function(err,r){ if(fired)return; fired=true; clearTimeout(to); try{ box.remove(); }catch(e){} cb(err,r); };
+  var to=setTimeout(function(){ fin('逾時'); },60000);
+  try{ el.style.boxSizing='border-box'; el.style.width=_DMG_W+'px'; el.style.maxWidth='none';
+    var w=el.querySelector('.bdwrap'); if(w)w.style.overflow='visible'; var g=el.querySelector('#dmg-hc-grid'); if(g)g.style.minWidth=(_DMG_W-26)+'px'; }catch(e){}
+  var shot=function(sc){ return html2canvas(el,{scale:sc,backgroundColor:'#ffffff',useCORS:true,logging:false,scrollX:0,scrollY:-window.scrollY,width:_DMG_W,windowWidth:Math.max(window.innerWidth,_DMG_W+80)}); };
+  _loadH2C(function(){
+    try{
+      shot(2).then(function(cv){ var r=_dmgPack(cv); if(r){ fin(null,r); return; }
+        return shot(1).then(function(c2){ var r2=_dmgPack(c2); if(r2)fin(null,r2); else fin('圖太大'); });
+      }).catch(function(e){ fin('出圖失敗'); });
+    }catch(e){ fin('出圖失敗'); }
+  });
+}
+function _dmgSave(manual){
+  var say=function(t,i){ if(manual){ try{ toast(t,i||''); }catch(e){} } };
+  if(_dmgBusy){ say('正在存圖，請稍候'); return; }
+  if(!_dmgCanSave()){ say('只有編輯者可以重存'); return; }
+  if(!_dmgReady()){ say('資料還在載入中，先不存圖'); return; }
+  var D=_bdData(), H=_bdHcData(D), h=_dmgHash(D,H), at0=Date.now();
+  _dmgBusy=true; _dmgTryAt=at0; _dmgPaint();
+  var fail=function(why){ _dmgBusy=false; _dmgErrAt=Date.now(); _dmgPaint(); say('寄給業主的圖未存成功（'+why+'）'); };
+  var guard=setTimeout(function(){ if(_dmgBusy&&_dmgTryAt===at0)fail('逾時'); },120000);
+  _dmgRender(D,H,function(err,r){
+    if(_dmgTryAt!==at0||!_dmgBusy){ return; }
+    if(err||!r){ clearTimeout(guard); fail(err||'出圖失敗'); return; }
+    var at=Date.now(), by=String(window._authEmail||''), cv=(window._CODE_VERSION||0), day=todayISO();
+    window._dmgWrite({v:1,at:at,by:by,cv:cv,day:day,stamp:_bdStamp(),h:h,mime:r.mime,w:r.w,hgt:r.h,bytes:r.b64.length,b64:r.b64},
+                     {v:1,at:at,by:by,cv:cv,day:day,h:h,mime:r.mime,bytes:r.b64.length}).then(function(ok){
+      if(_dmgTryAt!==at0||!_dmgBusy){ return; }
+      clearTimeout(guard);
+      if(!ok){ fail('寫入失敗'); return; }
+      _dmgBusy=false; _dmgMyAt=at; _dmgErrAt=0;
+      if(!_dmgStat||!(_dmgStat.at>=at))_dmgStat={v:1,at:at,by:by,cv:cv,day:day,h:h,mime:r.mime,bytes:r.b64.length};
+      _dmgPaint(); say('寄給業主的圖已重存');
+    });
+  });
+}
+function _dmgTick(){
+  try{
+    if(_dmgBusy||!_dmgCanSave()||!_dmgIsPC()||!_dmgGot||!_dmgReady())return;
+    var now=Date.now(), rAt=(_dmgStat&&_dmgStat.at)||0, rH=(_dmgStat&&_dmgStat.h)||'';
+    if(_dmgErrAt&&now-_dmgErrAt<_DMG_GAP)return;
+    var D=_bdData(), h=_dmgHash(D,_bdHcData(D));
+    if(now-Math.max(rAt,_dmgMyAt)<_DMG_GAP){ if(rH===h)_dmgOnce=true; return; }   /* 10 分鐘內有人存過：數字一樣就當作開啟那次已經有了 */
+    if(_dmgOnce&&rH===h)return;
+    _dmgOnce=true; _dmgSave(false);
+  }catch(e){ console.warn('[dmg] tick',e); }
+}
+setInterval(_dmgTick,60000); setTimeout(_dmgTick,25000);
+window._dmgOnStat=function(d){ _dmgStat=d||null; _dmgGot=true; if(d&&_dmgErrAt&&d.at>=_dmgTryAt)_dmgErrAt=0; _dmgPaint(); };
+function _dmgFmt(ms){ var d=new Date(ms), p=function(n){ return (n<10?'0':'')+n; }; return p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+function _dmgStState(){ if(_dmgBusy)return 'busy'; var at=(_dmgStat&&_dmgStat.at)||0; if(_dmgErrAt&&_dmgErrAt>at)return 'err'; return at?'ok':'none'; }
+function _dmgStTxt(){ var s=_dmgStState(); return '寄給業主的圖：'+(s==='busy'?'存圖中':s==='err'?'未存成功':s==='ok'?(_dmgFmt(_dmgStat.at)+' 已存'):'尚未存'); }
+function _dmgReWhy(ld){ if(!_dmgCanSave())return '只有編輯者可以重存'; if(!_dmgIsPC())return '重存請用電腦版'; if(ld)return '資料載入中，先不存圖'; if(_dmgBusy)return '正在存圖'; return ''; }
+function _dmgRowHTML(ld){
+  var why=_dmgReWhy(ld), err=_dmgStState()==='err', bx='box-sizing:border-box;display:inline-flex;align-items:center;border:1px solid #8A4B12;background:#FAEBD7;font-weight:700;border-radius:0;';   /* 高度跟「存圖」鈕同一個 .btn＝電腦、手機都同高 */
+  return '<span id="dmg-st" class="btn no-print" style="'+bx+'cursor:default;transition:none;color:'+(err?'#B3261E':'#6B3A0C')+'">'+esc(_dmgStTxt())+'</span>'
+    +'<button id="dmg-re" class="btn no-print" type="button"'+(why?(' disabled title="'+esc(why)+'"'):' title="馬上重存一張寄給業主的圖"')+' onclick="_dmgSave(true)" style="'+bx+'color:#6B3A0C;cursor:'+(why?'not-allowed':'pointer')+';opacity:'+(why?'.5':'1')+'">重存</button>';
+}
+function _dmgPaint(){
+  try{
+    var e=document.getElementById('dmg-st'); if(e){ e.textContent=_dmgStTxt(); e.style.color=(_dmgStState()==='err')?'#B3261E':'#6B3A0C'; }
+    var b=document.getElementById('dmg-re'); if(b){ var why=_dmgReWhy(_bdLoading()); b.disabled=!!why; b.title=why||'馬上重存一張寄給業主的圖'; b.style.cursor=why?'not-allowed':'pointer'; b.style.opacity=why?'.5':'1'; }
+  }catch(_e){}
+}
 // V1203-02：存圖不走 _capEl——視窗比卡片窄時卡片在 .bdwrap 裡橫捲，_capEl 只拍得到看得見的寬度（右邊被切）。
 //   改成在 html2canvas 的 onclone 裡把「複製出來的那份」撐到完整寬（至少 1080＋外框 26）、拿掉橫捲，畫面上的本尊不動＝不用還原、不用 setTimeout 猜。
 //   ⇒ 不管視窗多寬（含手機），存出來都是同一張完整的圖。選項抽成 _bdHcShotOpts 給煙測拿同一份去出圖。
@@ -13212,6 +13311,7 @@ function renderBoard(){
     +_onlTrackHTML()   /* V1204-02 追業主統計（示意圖 4）·放卡片外＝存圖不拍 */
     +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 14px">'
     +'<button class="btn btn-p no-print" id="bd-hc-btn"'+(ld?' disabled title="資料載入中，先不出圖"':'')+' onclick="_bdHcShot()">存圖</button>'
+    +_dmgRowHTML(ld)   /* V1204-05 每天寄圖：狀態列＋重存鈕（示意圖編號 1、2） */
     +'<span style="font-size:11px;color:var(--text3)">圖上會印日期時間。</span></div>';
   // ⓪ V0915-01 驗屋階段摘要（整塊＝「截圖」拍的東西·載入中一起灰化）
   h+=_bdStageHTML(D,ld)
@@ -30060,4 +30160,4 @@ try{
 </body>
 </html>
 
-<!-- v1204-04 preview -->
+<!-- v1204-05 preview -->
